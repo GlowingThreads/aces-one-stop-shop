@@ -29,7 +29,9 @@ export default function ProductBuy({ product: p, currency }) {
   const set = (name, value) => {
     setSelected((old) => ({ ...old, [name]: value }));
     // Lets the photo gallery switch to the photo for this choice (see components/Gallery.js).
-    const choices = (options.find((o) => o.name === name)?.choices || []).map((c) => c.text);
+    // The full list of choices, including sold-out ones the page leaves out, so photos still line up by order.
+    const o = options.find((x) => x.name === name);
+    const choices = o?.allChoices || (o?.choices || []).map((c) => c.text);
     window.dispatchEvent(new CustomEvent("product:choice", { detail: { name, value, choices } }));
   };
   const format = (n) => new Intl.NumberFormat("en-CA", { style: "currency", currency }).format(n);
