@@ -30,6 +30,7 @@ const site = {
   hideRollingSupplies: true,               // papers, wraps, cones, tips, rollers, filters, trays, ashtrays,
                                            // roach clips, pokers, doob tubes, RAW merch, backflow incense cones and burners
   hideCandlesAndSprays: true,              // candles, odour sprays, air fresheners and incense, wherever they are filed
+  hideOutOfStock: true,                    // products with no stock left (all variations sold out) disappear until restocked
   hideSnacksAndDrinks: true,               // candy, chips, chocolate, noodles and drinks
   hiddenProducts: [
     872271941, // Munchies v4 (snack)
