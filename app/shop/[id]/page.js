@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import site from "../../../site.config";
-import { getProduct, getRelated, getCategories, pathTo, productImages, productPhotos } from "../../../lib/ecwid";
+import { getProduct, getRelated, getCategories, pathTo, productImages, productPhotos, inStockOnly } from "../../../lib/ecwid";
 import ProductBuy from "../../../components/ProductBuy";
 import ProductCard from "../../../components/ProductCard";
 import Gallery from "../../../components/Gallery";
@@ -36,25 +36,29 @@ export default async function Product({ params }) {
   const images = productImages(p);
   const price = p.defaultDisplayedPrice ?? p.price ?? 0;
 
-  // Only what the buying panel needs is sent to the browser.
-  const buy = {
-    id: p.id,
-    name: p.name,
-    inStock: p.inStock !== false,
-    price,
-    priceFormatted: p.defaultDisplayedPriceFormatted || "",
-    options: (p.options || []).map((o) => ({
+  // Only what the buying panel needs is sent to the browser. Sold-out variations are left out (lib/ecwid.js inStockOnly).
+  const { options, combinations } = inStockOnly(
+    (p.options || []).map((o) => ({
       type: o.type,
       name: o.name,
       required: Boolean(o.required),
       defaultChoice: o.defaultChoice,
       choices: (o.choices || []).map((c) => ({ text: c.text, priceModifier: c.priceModifier || 0, priceModifierType: c.priceModifierType })),
     })),
-    combinations: (p.combinations || []).map((c) => ({
+    (p.combinations || []).map((c) => ({
       options: (c.options || []).map((o) => ({ name: o.name, value: o.value })),
       inStock: c.inStock,
       price: c.defaultDisplayedPrice ?? c.price,
     })),
+  );
+  const buy = {
+    id: p.id,
+    name: p.name,
+    inStock: p.inStock !== false,
+    price,
+    priceFormatted: p.defaultDisplayedPriceFormatted || "",
+    options,
+    combinations,
   };
 
   const ld = {
