@@ -8,6 +8,7 @@ import Gallery from "../../../components/Gallery";
 import Icon from "../../../components/Icon";
 import Title from "../../../components/Title";
 import { tel } from "../../../components/Sections";
+import { colourSetup } from "../../../lib/colours";
 
 const plain = (html) => (html || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 160);
 
@@ -59,6 +60,8 @@ export default async function Product({ params }) {
     priceFormatted: p.defaultDisplayedPriceFormatted || "",
     options,
     combinations,
+    // Colour swatches or a "colours vary" note for single-SKU products that come in several colours (lib/colours.js).
+    colours: colourSetup(p.sku),
   };
 
   const ld = {

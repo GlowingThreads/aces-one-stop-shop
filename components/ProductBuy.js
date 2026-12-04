@@ -1,11 +1,22 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import AddToCart from "./AddToCart";
+import { COLOUR_FIELD, SWATCHES } from "../lib/colours";
 
 // The buying panel on a product page: option pickers (size, colour and so on), quantity, live price and stock.
 // Option names and values are sent to Ecwid exactly as they are set up in Lightspeed.
+//
+// Colour swatches (lib/colours.js): a product listed there whose Lightspeed product has a text input field named
+// "Colour" shows swatches and an "If sold out" choice instead of the plain text box. Both answers are written into
+// that field, e.g. "Blue (if sold out: closest match)", so they appear on the item in the order. A listed product
+// without the field, or one marked "colours vary", shows a short note instead.
 
 const PICK_ONE = ["SELECT", "RADIO", "SIZE"];
+const TEXT_TYPES = ["TEXTFIELD", "TEXTAREA"];
+
+// The "If sold out" choices. The second-choice entries are added per product from its own colours.
+const CLOSEST = "closest match";
+const CONTACT = "contact me before shipping";
 
 function firstSelection(options) {
   const selected = {};
@@ -17,6 +28,11 @@ function firstSelection(options) {
   return selected;
 }
 
+function Swatch({ name }) {
+  const fill = SWATCHES[name];
+  return <span className={fill ? "swatch" : "swatch none"} style={fill ? { background: fill } : undefined} aria-hidden="true" />;
+}
+
 export default function ProductBuy({ product: p, currency }) {
   // File-upload options cannot be filled in here, so they are not shown.
   const options = (p.options || []).filter((o) => o.type !== "FILES");
@@ -24,7 +40,15 @@ export default function ProductBuy({ product: p, currency }) {
   const [quantity, setQuantity] = useState(1);
   const [showMissing, setShowMissing] = useState(false);
   const [bar, setBar] = useState(false);
+  const [colour, setColour] = useState("");
+  const [backup, setBackup] = useState(CLOSEST);
   const panel = useRef(null), row = useRef(null);
+
+  // Colour swatches only run when the product has somewhere in Lightspeed to put the answer.
+  const colourField = options.find((o) => TEXT_TYPES.includes(o.type) && o.name.trim().toLowerCase() === COLOUR_FIELD.toLowerCase());
+  const colours = p.colours?.mode === "pick" && colourField ? p.colours.colours : null;
+  const coloursVary = Boolean(p.colours) && !colours;
+  const isColourField = (o) => Boolean(colours) && o === colourField;
 
   const set = (name, value) => {
     setSelected((old) => ({ ...old, [name]: value }));
@@ -55,11 +79,20 @@ export default function ProductBuy({ product: p, currency }) {
   const priceText = price === p.price && p.priceFormatted ? p.priceFormatted : format(price);
   const inStock = variation ? variation.inStock !== false : p.inStock;
 
-  const isEmpty = (o) => (o.type === "CHECKBOX" ? selected[o.name].length === 0 : !selected[o.name]);
-  const missing = options.filter((o) => o.required && isEmpty(o)).map((o) => o.name);
+  const isEmpty = (o) => {
+    if (isColourField(o)) return !colour;
+    return o.type === "CHECKBOX" ? selected[o.name].length === 0 : !selected[o.name];
+  };
+  // With swatches showing, a colour is always needed, even if the field is not marked required in Lightspeed.
+  const missing = options.filter((o) => (o.required || isColourField(o)) && isEmpty(o)).map((o) => o.name);
+
+  // What goes into the Colour field, e.g. "Blue (if sold out: second choice Green)".
+  const colourText = colour ? `${colour} (if sold out: ${backup})` : "";
 
   // Only send options that have a value.
-  const chosenOptions = Object.fromEntries(options.filter((o) => !isEmpty(o)).map((o) => [o.name, selected[o.name]]));
+  const chosenOptions = Object.fromEntries(
+    options.filter((o) => !isEmpty(o)).map((o) => [o.name, isColourField(o) ? colourText : selected[o.name]]),
+  );
 
   const extra = (choice) => {
     if (!choice.priceModifier) return "";
@@ -72,6 +105,12 @@ export default function ProductBuy({ product: p, currency }) {
     setShowMissing(missing.length > 0);
     if (missing.length) panel.current?.scrollIntoView({ behavior: "smooth", block: "center" });
     return missing.length === 0;
+  };
+
+  const pickColour = (name) => {
+    setColour(name);
+    // A second choice that is now the first choice no longer makes sense.
+    if (backup === `second choice ${name}`) setBackup(CLOSEST);
   };
 
   // Phones: whenever the main button is off screen (above or below), a slim bar with the price and button stays at the bottom.
@@ -88,7 +127,39 @@ export default function ProductBuy({ product: p, currency }) {
       <p className="price big" aria-live="polite">{priceText}</p>
       <p className={inStock ? "stock" : "stock out"}>{inStock ? "In stock" : "Out of stock"}</p>
 
+      {colours && (
+        <div className="colour-pick">
+          <fieldset className="swatches">
+            <legend>
+              {COLOUR_FIELD}{colour ? <span className="chosen">: {colour}</span> : <span className="req"> (required)</span>}
+            </legend>
+            {colours.map((name) => (
+              <label key={name} className={colour === name ? "swatch-pick on" : "swatch-pick"} title={name}>
+                <input type="radio" name="colour-pick" value={name} checked={colour === name} onChange={() => pickColour(name)} />
+                <Swatch name={name} />
+                <span className="swatch-name">{name}</span>
+              </label>
+            ))}
+          </fieldset>
+          <div className="field">
+            <label htmlFor="colour-backup">If that colour is sold out</label>
+            <select id="colour-backup" value={backup} onChange={(e) => setBackup(e.target.value)}>
+              <option value={CLOSEST}>Closest match, we choose</option>
+              {colours.filter((name) => name !== colour).map((name) => (
+                <option key={name} value={`second choice ${name}`}>Second choice: {name}</option>
+              ))}
+              <option value={CONTACT}>Contact me before shipping</option>
+            </select>
+          </div>
+          <p className="fine">Glass is made by hand, so colours can vary slightly from the photos.</p>
+        </div>
+      )}
+      {coloursVary && (
+        <p className="fine colour-note">Colours vary. We pick one for you; call us if you would like a particular colour.</p>
+      )}
+
       {options.map((o) => {
+        if (isColourField(o)) return null; // shown as swatches above
         const id = `opt-${o.name.replace(/\W+/g, "-")}`;
         const label = <>{o.name}{o.required && <span className="req"> (required)</span>}</>;
 
