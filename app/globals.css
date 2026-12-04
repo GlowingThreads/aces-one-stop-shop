@@ -444,6 +444,21 @@ input::placeholder { color: var(--silver-lo); }
 .pill.on { color: #fff; background: var(--green-grad) padding-box, linear-gradient(135deg, #7fe3b8, var(--green-glow) 50%, #7fe3b8) border-box; }
 .pill input { position: absolute; opacity: 0; min-height: 0; }
 .pill:has(:focus-visible) { outline: 2px solid var(--silver-hi); outline-offset: 3px; }
+/* Colour swatches for single-SKU products that come in several colours (components/ProductBuy.js, lib/colours.js) */
+.colour-pick { display: grid; gap: var(--s4); }
+.swatches { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--s2); min-width: 0; }
+.swatches legend { padding: 0; margin-bottom: var(--s2); font-size: var(--t-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--silver-lo); }
+.swatches .chosen { color: var(--silver-hi); }
+.swatch-pick { position: relative; display: inline-flex; align-items: center; gap: var(--s2); min-height: 2.75rem; padding: 0.3rem 0.9rem 0.3rem 0.35rem; border: 1px solid transparent; border-radius: 999px; cursor: pointer; background: linear-gradient(180deg, #14181b, #090b0c) padding-box, var(--edge) border-box; font-size: var(--t-sm); }
+.swatch-pick:hover { background: linear-gradient(180deg, #1d2328, #0c0f11) padding-box, var(--edge-hi) border-box; }
+.swatch-pick.on { color: #fff; background: var(--green-grad) padding-box, linear-gradient(135deg, #7fe3b8, var(--green-glow) 50%, #7fe3b8) border-box; }
+.swatch-pick input { position: absolute; opacity: 0; min-height: 0; }
+.swatch-pick:has(:focus-visible) { outline: 2px solid var(--silver-hi); outline-offset: 3px; }
+.swatch { width: 1.9rem; height: 1.9rem; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.6); }
+.swatch.none { background: repeating-linear-gradient(45deg, #2a2f33 0 4px, #15191c 4px 8px); }
+.swatch-pick.on .swatch { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5), 0 0 0 2px #7fe3b8; }
+.colour-note { margin: 0; }
+
 .buy-row { display: flex; gap: var(--s3); align-items: flex-end; flex-wrap: wrap; }
 .buy-row .btn { flex: 1; }
 .assure { list-style: none; margin: var(--s4) 0 0; padding: 0; display: grid; gap: var(--s2); font-size: var(--t-sm); }
