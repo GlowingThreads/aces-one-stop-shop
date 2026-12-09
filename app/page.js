@@ -16,7 +16,7 @@ export default async function Home() {
     getProducts({ sort: "ADDED_TIME_DESC", limit: 8 }),
   ]);
   const categories = childrenOf(all, 0); // top-level categories only
-  const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(site.address)}&output=embed`;
+  const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(site.mapAddress || site.address)}&output=embed`;
 
   // "Ace's One Stop Shop" becomes ["Ace's One", "Stop Shop"]
   const words = site.name.split(" ");

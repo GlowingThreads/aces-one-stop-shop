@@ -9,7 +9,10 @@ const site = {
   currency: "CAD",
   minAge: 19,
   city: "Edmonton, Alberta",
-  address: "8927 Whyte Ave NW, Edmonton, AB T6C 0W8", // also drives the map
+  address: "8927E 82 Avenue, Edmonton, AB T6C 0W8", // shown on every page; must match the merchant account application
+  // What the embedded maps and "Get directions" link search for. Kept in the form Google Maps recognises,
+  // so the pin lands on the store even though the displayed address above is written differently.
+  mapAddress: "8927 82 Ave NW, Edmonton, AB T6C 0W8",
   phone: "(780) 757-3420",
   email: "acesonestopshopyeg@gmail.com", // shown in the footer and on Find Us
   // Your Google Business Profile. Used for the "hours on Google" link.
