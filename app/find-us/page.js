@@ -9,8 +9,8 @@ export const metadata = {
 };
 
 export default function FindUs() {
-  const src = `https://maps.google.com/maps?q=${encodeURIComponent(site.address)}&output=embed`;
-  const directions = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(site.address)}`;
+  const src = `https://maps.google.com/maps?q=${encodeURIComponent(site.mapAddress || site.address)}&output=embed`;
+  const directions = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(site.mapAddress || site.address)}`;
   const ld = {
     "@context": "https://schema.org",
     "@type": "Store",
