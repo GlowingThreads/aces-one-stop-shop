@@ -38,6 +38,13 @@ export default async function Shop({ searchParams }) {
     return qs.toString();
   };
   const href = (categoryId) => `/shop${query(categoryId) ? `?${query(categoryId)}` : ""}`;
+  // The same filter with the search words dropped (keeps the category and sort), for "Clear search".
+  const withoutSearch = (categoryId) => {
+    const qs = new URLSearchParams();
+    if (categoryId) qs.set("category", categoryId);
+    if (sort) qs.set("sort", sort);
+    return `/shop${qs.toString() ? `?${qs}` : ""}`;
+  };
 
   // One row of top-level chips, then one row of subcategories for each level of the chosen path.
   const rows = [{ parent: null, list: childrenOf(categories, 0) }];
@@ -69,6 +76,19 @@ export default async function Shop({ searchParams }) {
         </div>
         <button className="btn" type="submit">Apply</button>
       </form>
+
+      {q && (
+        // A search stays on while customers click through categories, so it is shown plainly with a one-click clear.
+        <div className="search-tag" role="status">
+          <span>
+            Searching for <strong>&ldquo;{q}&rdquo;</strong>
+            {active ? <> in {active.name}</> : null}
+          </span>
+          <Link className="search-tag-clear" href={withoutSearch(active?.id)} aria-label={`Clear the search for ${q}`}>
+            <span aria-hidden="true">&times;</span> Clear search
+          </Link>
+        </div>
+      )}
 
       {rows[0].list.length > 0 && (
         <nav aria-label="Product categories" className="chip-rows">
@@ -123,8 +143,18 @@ export default async function Shop({ searchParams }) {
         </div>
       ) : items.length === 0 ? (
         <div className="notice">
-          <p>No products found. Try a different search or category.</p>
-          <Link className="btn small ghost" href="/shop">Clear filters</Link>
+          {q && active ? (
+            <p>Nothing matches &ldquo;{q}&rdquo; in {active.name}.</p>
+          ) : q ? (
+            <p>Nothing matches &ldquo;{q}&rdquo;. Try fewer or different words.</p>
+          ) : (
+            <p>No products here right now.</p>
+          )}
+          <div className="notice-actions">
+            {q && active && <Link className="btn small" href={`/shop?q=${encodeURIComponent(q)}${sort ? `&sort=${sort}` : ""}`}>Search all categories</Link>}
+            {q && <Link className="btn small ghost" href={withoutSearch(active?.id)}>{active ? `Show all ${active.name}` : "Clear search"}</Link>}
+            {!q && <Link className="btn small ghost" href="/shop">See all products</Link>}
+          </div>
         </div>
       ) : (
         // The key resets the grid's "Load more" state whenever the filter changes.
