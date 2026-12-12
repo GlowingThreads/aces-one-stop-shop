@@ -391,6 +391,14 @@ input::placeholder { color: var(--silver-lo); }
 /* 7. Shop */
 .search { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s3); margin-bottom: var(--s5); padding: var(--s4); }
 .field.grow { flex: 1 1 200px; }
+/* Active search shown above the categories, with a one-click clear */
+.search-tag { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s4); margin-bottom: var(--s4); padding: var(--s3) var(--s4); border-radius: var(--r-sm); background: rgba(127, 227, 184, 0.08); box-shadow: inset 0 0 0 1px rgba(127, 227, 184, 0.35); font-size: var(--t-sm); }
+.search-tag strong { color: #fff; }
+.search-tag-clear { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2rem; padding: 0.2rem 0.9rem; border-radius: 999px; color: var(--green-deep); font-weight: 600; background: linear-gradient(180deg, #c8f5df, #7fe3b8); }
+.search-tag-clear:hover { filter: brightness(1.06); }
+.search-tag-clear span { font-size: 1.15em; line-height: 1; }
+.notice-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
+
 /* Category filter. The top row lists every category. Choosing one that has subcategories opens a tray
    underneath, joined to it by a small notch, with lighter chips so the two levels read apart. */
 .chip-rows { display: grid; gap: var(--s3); margin-bottom: var(--s6); }
