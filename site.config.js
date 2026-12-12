@@ -15,6 +15,16 @@ const site = {
   mapAddress: "8927 82 Ave NW, Edmonton, AB T6C 0Z2",
   phone: "(780) 757-3420",
   email: "acesonestopshopyeg@gmail.com", // shown in the footer and on Find Us
+  // How online orders are paid for and delivered. Shown above checkout on the cart page and in the cart drawer.
+  // Keep these in step with Lightspeed: Online > Settings > Payments, and Online > Settings > Shipping and pickup.
+  checkout: {
+    paymentEmail: "acesonestopshopyeg@gmail.com", // where Interac e-Transfers are sent
+    shipping: [
+      { name: "Standard shipping", detail: "Canada Post, anywhere in Canada", price: "$15" },
+      { name: "Expedited shipping", detail: "Canada Post, anywhere in Canada", price: "$20" },
+      { name: "Pickup in store", detail: "Ready once your payment arrives", price: "Free" },
+    ],
+  },
   // Your Google Business Profile. Used for the "hours on Google" link.
   googleUrl: "https://share.google/76OWNjN8PvT4TNC8y",
   // Your Google rating, shown as stars on the home page. Update these two numbers by hand now and then.

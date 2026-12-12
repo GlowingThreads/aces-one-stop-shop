@@ -87,7 +87,15 @@ export default function CartButton() {
             {cart.items.length > 0 && subtotal != null && (
               <p className="subtotal"><span>Subtotal</span><strong>{money(subtotal)}</strong></p>
             )}
-            <p className="fine">Taxes and shipping are calculated at checkout. You can change quantities there.</p>
+            <p className="fine">
+              {site.checkout?.shipping?.length
+                ? `Shipping in Canada: ${site.checkout.shipping
+                    .map((s) => `${s.name.toLowerCase()} ${s.price.toLowerCase()}`)
+                    .join(", ")}. `
+                : "Shipping is calculated at checkout. "}
+              Taxes are added at checkout.
+              {site.checkout?.paymentEmail && " Pay by Interac e-Transfer after you order."}
+            </p>
             {/* A normal link (full page load) so Ecwid's checkout always starts fresh on /cart. */}
             {cart.items.length > 0 && <a className="btn" href="/cart">Review cart and check out</a>}
           </div>
