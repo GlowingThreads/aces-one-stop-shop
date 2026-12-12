@@ -134,6 +134,25 @@ main:focus { outline: none; }
 .panel h2:not(:first-child) { margin-top: var(--s6); }
 .panel .hours { margin-bottom: var(--s5); }
 
+/* Cart page: "How ordering works" box above Lightspeed's checkout */
+.order-howto { margin-bottom: var(--s6); }
+.order-howto h2 { margin-top: 0; font-size: var(--t-xl); }
+.howto-steps { display: grid; gap: var(--s3); margin: var(--s4) 0 0; padding: 0; list-style: none; counter-reset: howto; }
+.howto-steps li { position: relative; padding-left: 2.6rem; line-height: 1.55; counter-increment: howto; }
+.howto-steps li::before { content: counter(howto); position: absolute; left: 0; top: 0.05rem; display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; font: 600 var(--t-sm) var(--font-display), sans-serif; color: var(--green-deep); background: linear-gradient(180deg, #c8f5df, #7fe3b8); }
+.howto-steps strong { color: var(--silver-hi); }
+.howto-email { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s2); }
+.howto-email a { padding: 0.35rem 0.8rem; border-radius: var(--r-sm); background: rgba(0, 0, 0, 0.35); box-shadow: inset 0 0 0 1px rgba(127, 227, 184, 0.35); color: #fff; font-weight: 600; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .howto-email a { font-size: var(--t-sm); padding-inline: 0.6rem; } }
+.copy-btn { min-height: 2rem; padding: 0.2rem 0.9rem; border-radius: 999px; border: 1px solid rgba(201, 204, 209, 0.3); background: rgba(255, 255, 255, 0.04); color: var(--silver); font-size: var(--t-xs); letter-spacing: 0.04em; cursor: pointer; transition: border-color 0.15s, color 0.15s; }
+.copy-btn:hover, .copy-btn:focus-visible { color: #fff; border-color: rgba(127, 227, 184, 0.6); }
+.howto-sub { margin: var(--s5) 0 var(--s3); font-size: var(--t-xs); letter-spacing: 0.14em; text-transform: uppercase; color: var(--silver-lo); }
+.howto-ship { display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.howto-ship li { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: var(--s3) var(--s4); border-radius: var(--r-sm); background: rgba(0, 0, 0, 0.28); box-shadow: inset 0 0 0 1px var(--line); }
+.howto-ship li span { display: grid; gap: 0.1rem; }
+.howto-ship small { color: var(--silver-lo); font-size: var(--t-xs); }
+.howto-ship b { font: 600 var(--t-md) var(--font-display), sans-serif; color: var(--silver-hi); white-space: nowrap; }
+
 /* 4. Buttons and forms */
 .btn {
   position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
