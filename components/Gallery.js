@@ -9,7 +9,8 @@ const MANY = 8;
 // `photos` is a list of { src, label }. When the customer picks an option on the product page (for example a
 // flavour), the photo for that choice is shown. A photo belongs to a choice when its label (its alt text in
 // Lightspeed, or the choice name for photos in lib/flavour-photos.js) is the choice's name; if no photo is
-// labelled, photos are matched to choices by their order, as long as there is exactly one photo per choice.
+// labelled, photos are matched to choices by their order, as long as there is exactly one photo per choice
+// (optionally after one overview photo first, e.g. a group shot of every colour followed by one photo per colour).
 export default function Gallery({ photos, alt }) {
   const [current, setCurrent] = useState(0);
   const strip = useRef(null);
@@ -19,7 +20,9 @@ export default function Gallery({ photos, alt }) {
     function onChoice(event) {
       const { value, choices = [] } = event.detail || {};
       let index = photos.findIndex((photo) => photo.label && tidy(photo.label) === tidy(value));
-      if (index < 0 && photos.length === choices.length) index = choices.findIndex((choice) => tidy(choice) === tidy(value));
+      const at = choices.findIndex((choice) => tidy(choice) === tidy(value));
+      if (index < 0 && at >= 0 && photos.length === choices.length) index = at;
+      if (index < 0 && at >= 0 && photos.length === choices.length + 1) index = at + 1; // first photo is an overview
       if (index >= 0) setCurrent(index);
     }
     window.addEventListener("product:choice", onChoice); // sent by components/ProductBuy.js

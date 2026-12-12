@@ -28,8 +28,8 @@ function firstSelection(options) {
   return selected;
 }
 
-function Swatch({ name }) {
-  const fill = SWATCHES[name];
+function Swatch({ name, shades }) {
+  const fill = shades?.[name] || SWATCHES[name];
   return <span className={fill ? "swatch" : "swatch none"} style={fill ? { background: fill } : undefined} aria-hidden="true" />;
 }
 
@@ -109,6 +109,8 @@ export default function ProductBuy({ product: p, currency }) {
 
   const pickColour = (name) => {
     setColour(name);
+    // Show this colour's photo, the same way option choices do (see components/Gallery.js).
+    window.dispatchEvent(new CustomEvent("product:choice", { detail: { name: COLOUR_FIELD, value: name, choices: colours } }));
     // A second choice that is now the first choice no longer makes sense.
     if (backup === `second choice ${name}`) setBackup(CLOSEST);
   };
@@ -136,7 +138,7 @@ export default function ProductBuy({ product: p, currency }) {
             {colours.map((name) => (
               <label key={name} className={colour === name ? "swatch-pick on" : "swatch-pick"} title={name}>
                 <input type="radio" name="colour-pick" value={name} checked={colour === name} onChange={() => pickColour(name)} />
-                <Swatch name={name} />
+                <Swatch name={name} shades={p.colours?.shades} />
                 <span className="swatch-name">{name}</span>
               </label>
             ))}
