@@ -372,12 +372,35 @@ input::placeholder { color: var(--silver-lo); }
 /* 7. Shop */
 .search { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s3); margin-bottom: var(--s5); padding: var(--s4); }
 .field.grow { flex: 1 1 200px; }
-.chip-rows { margin-bottom: var(--s6); }
-.chips { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s3); }
-.chips.sub { padding-left: var(--s3); border-left: 2px solid var(--green-glow); }
-.chip { display: inline-flex; align-items: center; min-height: 2.3rem; padding: 0.3rem 1rem; border: 1px solid transparent; border-radius: 999px; font-size: var(--t-sm); background: linear-gradient(180deg, #14181b, #090b0c) padding-box, var(--edge) border-box; transition: color 0.15s, background 0.15s; }
+/* Category filter. The top row lists every category. Choosing one that has subcategories opens a tray
+   underneath, joined to it by a small notch, with lighter chips so the two levels read apart. */
+.chip-rows { display: grid; gap: var(--s3); margin-bottom: var(--s6); }
+.chip-row { display: grid; gap: var(--s2); }
+.chip-label { font-size: var(--t-xs); letter-spacing: 0.14em; text-transform: uppercase; color: var(--silver-lo); }
+.chip-label-in { color: var(--steel); }
+.chips { position: relative; display: flex; flex-wrap: wrap; gap: var(--s2); }
+.chip { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.3rem; padding: 0.3rem 1rem; border: 1px solid transparent; border-radius: 999px; font-size: var(--t-sm); white-space: nowrap; background: linear-gradient(180deg, #14181b, #090b0c) padding-box, var(--edge) border-box; transition: color 0.15s, background 0.15s, box-shadow 0.15s; }
 .chip:hover { color: #fff; background: linear-gradient(180deg, #1d2328, #0c0f11) padding-box, var(--edge-hi) border-box; }
 .chip.on { color: #fff; background: var(--green-grad) padding-box, linear-gradient(135deg, #7fe3b8, var(--green-glow) 50%, #7fe3b8) border-box; box-shadow: 0 8px 20px -10px rgba(20, 112, 76, 0.9); }
+/* A chosen category whose subcategories are open gets a down chevron pointing at the tray */
+.chip.opens::after { content: ""; width: 0.42rem; height: 0.42rem; margin-top: -0.2rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); opacity: 0.85; }
+
+.chip-row.sub { position: relative; padding: var(--s4) var(--s4) var(--s4); border-radius: var(--r); background: linear-gradient(160deg, rgba(20, 112, 76, 0.2), rgba(4, 23, 15, 0.55) 60%, rgba(7, 9, 10, 0.6)); box-shadow: inset 0 0 0 1px rgba(127, 227, 184, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+.chip-row.sub .chips { gap: var(--s2) var(--s2); }
+.chip-row.sub .chip { min-height: 2rem; padding: 0.2rem 0.85rem; font-size: var(--t-xs); letter-spacing: 0.02em; color: var(--silver); background: rgba(255, 255, 255, 0.03); border-color: rgba(201, 204, 209, 0.22); }
+.chip-row.sub .chip:hover { color: #fff; background: rgba(127, 227, 184, 0.08); border-color: rgba(127, 227, 184, 0.5); }
+.chip-row.sub .chip.on { color: var(--green-deep); font-weight: 600; background: linear-gradient(180deg, #c8f5df, #7fe3b8); border-color: #c8f5df; box-shadow: 0 6px 16px -8px rgba(127, 227, 184, 0.7); }
+.chip-row.sub .chip.opens::after { opacity: 1; }
+/* Deeper levels step in a little so the nesting is visible */
+.chip-row.sub + .chip-row.sub { margin-left: var(--s4); }
+
+@media (max-width: 640px) {
+  /* On phones each row scrolls sideways instead of stacking into a tall wall of chips */
+  .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--s4)); padding: 2px var(--s4) var(--s2); scroll-padding-inline: var(--s4); -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--s4), #000 calc(100% - var(--s6)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--s4), #000 calc(100% - var(--s6)), transparent); }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip-row.sub { padding: var(--s3) var(--s4) var(--s2); }
+  .chip-row.sub + .chip-row.sub { margin-left: 0; }
+}
 
 .card { position: relative; padding: var(--s3); display: flex; flex-direction: column; gap: var(--s2); transition: transform 0.2s, box-shadow 0.2s; }
 .card:hover, .card:focus-within { transform: translateY(-4px); --rim: var(--edge-hi); box-shadow: var(--shadow), 0 26px 50px -26px rgba(20, 112, 76, 0.85); }

@@ -3,6 +3,7 @@ import site from "../../site.config";
 import { getCategories, getProducts, childrenOf, pathTo, withDescendants, SORTS, ecwidReady } from "../../lib/ecwid";
 import ProductGrid from "../../components/ProductGrid";
 import PageHero from "../../components/PageHero";
+import ChipScroll from "../../components/ChipScroll";
 
 export async function generateMetadata({ searchParams }) {
   const { q } = await searchParams;
@@ -71,25 +72,42 @@ export default async function Shop({ searchParams }) {
 
       {rows[0].list.length > 0 && (
         <nav aria-label="Product categories" className="chip-rows">
-          {rows.map(({ parent, list }) => (
-            <div className={parent ? "chips sub" : "chips"} key={parent?.id || 0}>
-              <Link
-                href={href(parent?.id)}
-                className={active?.id === parent?.id ? "chip on" : "chip"}
-                aria-current={active?.id === parent?.id ? "true" : undefined}
-              >
-                {parent ? `All ${parent.name}` : "All"}
-              </Link>
-              {list.map((c) => {
-                const on = path.some((p) => p.id === c.id);
-                return (
-                  <Link key={c.id} href={href(c.id)} className={on ? "chip on" : "chip"} aria-current={on ? "true" : undefined}>
-                    {c.name}
+          {rows.map(({ parent, list }) => {
+            const allOn = active?.id === parent?.id;
+            return (
+              <div className={parent ? "chip-row sub" : "chip-row"} key={parent?.id || 0}>
+                <span className="chip-label">
+                  {parent ? (
+                    <>
+                      <span className="chip-label-in">In</span> {parent.name}
+                    </>
+                  ) : (
+                    "Categories"
+                  )}
+                </span>
+                <div className="chips">
+                  <Link href={href(parent?.id)} className={allOn ? "chip on" : "chip"} aria-current={allOn ? "true" : undefined}>
+                    {parent ? "All" : "All products"}
                   </Link>
-                );
-              })}
-            </div>
-          ))}
+                  {list.map((c) => {
+                    const on = path.some((p) => p.id === c.id);
+                    const opens = on && childrenOf(categories, c.id).length > 0; // its subcategories show below
+                    return (
+                      <Link
+                        key={c.id}
+                        href={href(c.id)}
+                        className={`chip${on ? " on" : ""}${opens ? " opens" : ""}`}
+                        aria-current={on ? "true" : undefined}
+                      >
+                        {c.name}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+          <ChipScroll watch={active?.id || 0} />
         </nav>
       )}
 
