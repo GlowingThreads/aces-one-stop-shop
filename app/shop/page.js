@@ -4,6 +4,7 @@ import { getCategories, getProducts, childrenOf, pathTo, withDescendants, SORTS,
 import ProductGrid from "../../components/ProductGrid";
 import PageHero from "../../components/PageHero";
 import ChipScroll from "../../components/ChipScroll";
+import { AUDIENCES, audienceKey } from "../../lib/fragrance-audience";
 
 export async function generateMetadata({ searchParams }) {
   const { q } = await searchParams;
@@ -23,21 +24,27 @@ export default async function Shop({ searchParams }) {
   const categories = await getCategories();
   const path = pathTo(categories, Number(params.category) || 0); // empty when no (or an unknown) category
   const active = path.at(-1);
+  // Men / Women / Unisex filters, only inside the category marked for them (site.config.js audienceCategory).
+  const audienceHome = path.find((c) => c.audienceFilters);
+  const audience = audienceHome ? audienceKey(params.for) : "";
   const { items, total, next, error } = await getProducts({
     categoryIds: active ? withDescendants(categories, active.id) : undefined,
     keyword: q,
     sort,
+    audience,
   });
 
   // Query string that keeps the current filter, for chip links and for "Load more".
-  const query = (categoryId) => {
+  // `forWho` is only kept while staying inside the category that has the Men / Women / Unisex filters.
+  const query = (categoryId, forWho = audience) => {
     const qs = new URLSearchParams();
     if (categoryId) qs.set("category", categoryId);
+    if (forWho && audienceHome && categoryId === active?.id) qs.set("for", forWho);
     if (q) qs.set("q", q);
     if (sort) qs.set("sort", sort);
     return qs.toString();
   };
-  const href = (categoryId) => `/shop${query(categoryId) ? `?${query(categoryId)}` : ""}`;
+  const href = (categoryId, forWho) => `/shop${query(categoryId, forWho) ? `?${query(categoryId, forWho)}` : ""}`;
   // The same filter with the search words dropped (keeps the category and sort), for "Clear search".
   const withoutSearch = (categoryId) => {
     const qs = new URLSearchParams();
@@ -52,10 +59,11 @@ export default async function Shop({ searchParams }) {
     const list = childrenOf(categories, c.id);
     if (list.length) rows.push({ parent: c, list });
   }
+  const audienceLabel = AUDIENCES.find((a) => a.key === audience)?.label || "";
 
   return (
     <>
-    <PageHero eyebrow={active ? "Shop" : "All products"} title={active ? active.name : "Shop"}>
+    <PageHero eyebrow={active ? (audienceLabel ? active.name : "Shop") : "All products"} title={active ? (audienceLabel ? `${active.name} for ${audienceLabel === "Unisex" ? "everyone" : audienceLabel.toLowerCase()}` : active.name) : "Shop"}>
       {!error && <p>{total} {total === 1 ? "product" : "products"}{q ? ` matching "${q}"` : ""}</p>}
     </PageHero>
     <section className="wrap section">
@@ -127,7 +135,30 @@ export default async function Shop({ searchParams }) {
               </div>
             );
           })}
-          <ChipScroll watch={active?.id || 0} />
+          {audienceHome && active?.id === audienceHome.id && (
+            // Men / Women / Unisex: filters built on this site, styled like a subcategory row.
+            <div className="chip-row sub">
+              <span className="chip-label">
+                <span className="chip-label-in">In</span> {audienceHome.name}
+              </span>
+              <div className="chips">
+                <Link href={href(active.id, "")} className={!audience ? "chip on" : "chip"} aria-current={!audience ? "true" : undefined}>
+                  All
+                </Link>
+                {AUDIENCES.map((a) => (
+                  <Link
+                    key={a.key}
+                    href={href(active.id, a.key)}
+                    className={audience === a.key ? "chip on" : "chip"}
+                    aria-current={audience === a.key ? "true" : undefined}
+                  >
+                    {a.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+          <ChipScroll watch={`${active?.id || 0}-${audience}`} />
         </nav>
       )}
 

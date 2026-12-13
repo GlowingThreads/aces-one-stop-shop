@@ -37,8 +37,14 @@ const site = {
   hours: [["Every day", "9:30am to 11pm"]],
   // The same hours in the short form search engines read (days, then 24-hour times). Keep in step with the list above.
   hoursForSearch: "Mo-Su 09:30-23:00",
+  // Category names to show differently on this site only. Lightspeed keeps the real name, so other sites
+  // that read the same category by name (the Aces Fragrance site reads "Ace's Fragrance") are unaffected.
+  categoryLabels: { "Ace's Fragrance": "Colognes and Perfumes" },
+  // The category that gets Men / Women / Unisex filters, built from lib/fragrance-audience.js rather than
+  // real Lightspeed subcategories (so the Aces Fragrance site's collections stay as they are).
+  audienceCategory: "Ace's Fragrance",
   // Kept off the website (they stay in Lightspeed). See lib/hidden.js for how this works.
-  hiddenCategories: ["Ace's Fragrance", "Candles, Sprays and Incense", "Papers and Wraps"], // category names; their subcategories are hidden too
+  hiddenCategories: ["Candles, Sprays and Incense", "Papers and Wraps"], // category names; their subcategories are hidden too
                                            // (categories with no products to show are also left off automatically)
   hideRollingSupplies: true,               // papers, wraps, cones, tips, rollers, filters, trays, ashtrays,
                                            // roach clips, pokers, doob tubes, RAW merch, backflow incense cones and burners
