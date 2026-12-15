@@ -16,6 +16,7 @@ export default async function Footer() {
         <nav aria-label="Footer">
           <h2>Explore</h2>
           <Link href="/shop">Shop all</Link>
+          <Link href="/heady-glass">Heady Glass</Link>
           <Link href="/about">About Us</Link>
           <Link href="/find-us">Find Us</Link>
           {site.storeId && <a href="/account">My account</a>}

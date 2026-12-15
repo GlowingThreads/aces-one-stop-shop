@@ -43,6 +43,14 @@ const site = {
   // How the shop page groups its categories. Each group is a heading in the category menu, with its
   // categories listed in the order written here. Use the Lightspeed name or the display name above.
   // Any category not listed shows under "More" at the end, so new Lightspeed categories still appear.
+  // Handmade heady glass: a Lightspeed category, ideally with one subcategory per artist. Its products are kept
+  // out of the main shop and shown only on the Heady Glass page, and only once they have a photo in Lightspeed.
+  headyCategory: "Heady Glass",
+  // Artist pieces picked up by their Lightspeed Brand, without needing the Heady Glass category: products with one
+  // of these Brands priced at headyMinPrice or more go to the Heady Glass page. Cheaper "Heady" items (pendants,
+  // terp pearls, small pieces) are left alone and stay wherever they are now, main shop included.
+  headyBrands: ["Heady"],
+  headyMinPrice: 100,
   categoryGroups: [
     { name: "Glass", categories: ["Bongs", "Rigs", "Nectar Collectors", "Glass Accessories"] },
     { name: "Vaporizers", categories: ["Dry Herb Vaporizers", "E-Rigs and Accessories", "510 Batteries", "Vaporizer Parts"] },

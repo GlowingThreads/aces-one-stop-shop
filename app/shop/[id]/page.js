@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import site from "../../../site.config";
-import { getProduct, getRelated, getCategories, pathTo, productImages, productPhotos, inStockOnly } from "../../../lib/ecwid";
+import { getProduct, getRelated, getCategories, getHeadyTrail, pathTo, productImages, productPhotos, inStockOnly } from "../../../lib/ecwid";
 import ProductBuy from "../../../components/ProductBuy";
 import ProductCard from "../../../components/ProductCard";
 import Gallery from "../../../components/Gallery";
@@ -32,8 +32,11 @@ export default async function Product({ params }) {
   const p = await getProduct(id);
   if (!p) notFound();
 
-  const [related, categories] = await Promise.all([getRelated(p), getCategories()]);
-  const trail = pathTo(categories, p.defaultCategoryId || p.categoryIds?.[0] || 0);
+  const [related, categories, headyTrail] = await Promise.all([getRelated(p), getCategories(), getHeadyTrail(p)]);
+  // Heady pieces are not in the main shop, so their breadcrumb leads back to the Heady Glass page and artist.
+  const trail = headyTrail
+    ? headyTrail
+    : pathTo(categories, p.defaultCategoryId || p.categoryIds?.[0] || 0).map((c) => ({ name: c.name, href: `/shop?category=${c.id}` }));
   const images = productImages(p);
   const price = p.defaultDisplayedPrice ?? p.price ?? 0;
 
@@ -84,9 +87,9 @@ export default async function Product({ params }) {
     <div className="wrap section product">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
       <nav aria-label="Breadcrumb" className="crumbs">
-        <Link href="/shop">Shop</Link>
+        {!headyTrail && <Link href="/shop">Shop</Link>}
         {trail.map((c) => (
-          <Link key={c.id} href={`/shop?category=${c.id}`}>{c.name}</Link>
+          <Link key={c.href} href={c.href}>{c.name}</Link>
         ))}
         <span aria-current="page">{p.name}</span>
       </nav>
