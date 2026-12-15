@@ -12,29 +12,40 @@ export default function About() {
   return (
     <>
       <PageHero eyebrow="Our store" title="About us">
-        <p>A local shop in {site.city} Located right on Whyte Ave in Edmonton, {site.name} (formerly The Smoke Shop YEG) is your premier destination for quality vape and cannabis accessories. Whether you are a daily enthusiast or just stopping by for the essentials, we stock a massive selection of glassware, dab setups, grinders, rolling papers, vaporizers, and smoking accessories to fit every style and budget. Our team is passionate about what we carry—we pride ourselves on offering fair, competitive pricing, loyalty perks, and friendly, knowledgeable service without the pressure. Stop by our storefront at 8927E 82 Avenue (Whyte Ave) or browse our catalog online to find everything you need under one roof.</p>
-
-        <p>
-          Our staff can help you choose the right piece, whether you are buying your first or adding to a collection.
-          Ask us anything in store, or browse the shop online.
-        </p>
+        <p>Right on Whyte Ave in {site.city}. Glassware, vapes and smoking accessories under one roof.</p>
       </PageHero>
 
       <section className="wrap section split">
-        <div className="prose">
+        <div className="prose about-story">
           <p className="lead">
-
+            {site.name} (formerly The Smoke Shop YEG) is your local destination for quality vape and cannabis accessories.
           </p>
-
+          <p>
+            Whether you are a daily enthusiast or just stopping by for the essentials, we stock a massive selection of
+            glassware, dab setups, grinders, rolling papers, vaporizers and smoking accessories to fit every style and budget.
+          </p>
+          <p>
+            Our team is passionate about what we carry. We pride ourselves on fair, competitive pricing, loyalty perks,
+            and friendly, knowledgeable service without the pressure. Our staff can help you choose the right piece,
+            whether you are buying your first or adding to a collection.
+          </p>
+          <ul className="about-points">
+            <li>Fair, competitive pricing</li>
+            <li>Loyalty perks</li>
+            <li>Friendly, no-pressure advice</li>
+          </ul>
+          <p>
+            Stop by the store on Whyte Ave, or <Link href="/shop">browse the shop online</Link> to find everything you need under one roof.
+          </p>
         </div>
-        <aside className="panel" aria-labelledby="about-visit">
+        <aside className="panel about-visit" aria-labelledby="about-visit">
           <h2 id="about-visit">Visit the store</h2>
           <address>
             {site.address}<br />
             <a href={tel}>{site.phone}</a>
           </address>
           <Hours />
-          <p><Link className="btn small ghost" href="/find-us">Map and directions</Link></p>
+          <Link className="btn small ghost" href="/find-us">Map and directions</Link>
         </aside>
       </section>
 
