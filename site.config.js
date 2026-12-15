@@ -39,7 +39,16 @@ const site = {
   hoursForSearch: "Mo-Su 09:30-23:00",
   // Category names to show differently on this site only. Lightspeed keeps the real name, so other sites
   // that read the same category by name (the Aces Fragrance site reads "Ace's Fragrance") are unaffected.
-  categoryLabels: { "Ace's Fragrance": "Colognes and Perfumes" },
+  categoryLabels: { "Ace's Fragrance": "Colognes and Perfumes", "510 Batterys": "510 Batteries" },
+  // How the shop page groups its categories. Each group is a heading in the category menu, with its
+  // categories listed in the order written here. Use the Lightspeed name or the display name above.
+  // Any category not listed shows under "More" at the end, so new Lightspeed categories still appear.
+  categoryGroups: [
+    { name: "Glass", categories: ["Bongs", "Rigs", "Nectar Collectors", "Glass Accessories"] },
+    { name: "Vaporizers", categories: ["Dry Herb Vaporizers", "E-Rigs and Accessories", "510 Batteries", "Vaporizer Parts"] },
+    { name: "Accessories", categories: ["Grinders", "Torches and Lighters", "Dab Accessories", "Smoking Accessories", "Storage", "Scales", "Cleaning", "Detox Products"] },
+    { name: "Fragrance", categories: ["Colognes and Perfumes"] },
+  ],
   // The category that gets Men / Women / Unisex filters, built from lib/fragrance-audience.js rather than
   // real Lightspeed subcategories (so the Aces Fragrance site's collections stay as they are).
   audienceCategory: "Ace's Fragrance",

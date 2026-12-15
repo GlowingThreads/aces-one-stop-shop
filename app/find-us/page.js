@@ -30,16 +30,27 @@ export default function FindUs() {
       </PageHero>
       <section className="wrap section">
         <div className="find">
-          <div className="panel">
-            <h2><Icon name="pin" /> Address</h2>
-            <address>
-              {site.address}<br />
-              <a href={tel}>{site.phone}</a>
-              {site.email && <><br /><a href={`mailto:${site.email}`}>{site.email}</a></>}
-            </address>
-            <p><a className="btn small" href={directions} target="_blank" rel="noopener noreferrer">Get directions (opens Google Maps)</a></p>
-            <h2><Icon name="clock" /> Hours</h2>
-            <Hours />
+          <div className="panel find-info">
+            {/* Each block is an icon column and a text column, so the details line up under their heading */}
+            <div className="find-block">
+              <Icon name="pin" />
+              <div>
+                <h2>Address</h2>
+                <address>
+                  {site.address}<br />
+                  <a href={tel}>{site.phone}</a>
+                  {site.email && <><br /><a href={`mailto:${site.email}`}>{site.email}</a></>}
+                </address>
+                <a className="btn small" href={directions} target="_blank" rel="noopener noreferrer">Get directions<span className="sr-only"> (opens Google Maps)</span></a>
+              </div>
+            </div>
+            <div className="find-block">
+              <Icon name="clock" />
+              <div>
+                <h2>Hours</h2>
+                <Hours />
+              </div>
+            </div>
           </div>
           <iframe className="map" title={`Map showing ${site.name}`} src={src} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
         </div>
