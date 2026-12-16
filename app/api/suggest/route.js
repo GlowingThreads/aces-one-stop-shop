@@ -22,6 +22,8 @@ export async function GET(request) {
       categories: found,
       products: products.map((p) => ({ id: p.id, name: p.name, price: p.price, image: p.image, inspiredBy: p.inspiredBy })),
     },
-    { headers: { "Cache-Control": "public, max-age=60" } },
+    // Cached in the shopper's own browser only. A shared (CDN) cache must not be used: Netlify's cache key
+    // ignores most query parameters for Next.js routes, so every search would get the first search's answer.
+    { headers: { "Cache-Control": "private, max-age=60" } },
   );
 }
