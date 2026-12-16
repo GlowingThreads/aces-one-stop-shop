@@ -9,6 +9,7 @@ import Icon from "../../../components/Icon";
 import Title from "../../../components/Title";
 import { tel } from "../../../components/Sections";
 import { colourSetup } from "../../../lib/colours";
+import { inspiredBy } from "../../../lib/inspired-by";
 
 const plain = (html) => (html || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 160);
 
@@ -18,12 +19,15 @@ export async function generateMetadata({ params }) {
   if (!p) return { title: "Product not found", robots: { index: false } }; // missing or hidden: keep it out of search results
   const images = productImages(p);
   const description = plain(p.description) || `Buy ${p.name} at ${site.name}.`;
+  // A fragrance's title also names what it is inspired by, so it can be found by that name in search engines.
+  const inspired = inspiredBy(p.description);
+  const title = inspired ? `${p.name} (Inspired by ${inspired})` : p.name;
   return {
-    title: p.name,
+    title,
     description,
     alternates: { canonical: `/shop/${id}` },
     // A product with a photo is shared with that photo; one without falls back to the site's share picture.
-    openGraph: { title: p.name, description, type: "website", images: images.length ? images.slice(0, 1) : ["/opengraph-image.jpg"] },
+    openGraph: { title, description, type: "website", images: images.length ? images.slice(0, 1) : ["/opengraph-image.jpg"] },
   };
 }
 
@@ -38,6 +42,7 @@ export default async function Product({ params }) {
     ? headyTrail
     : pathTo(categories, p.defaultCategoryId || p.categoryIds?.[0] || 0).map((c) => ({ name: c.name, href: `/shop?category=${c.id}` }));
   const images = productImages(p);
+  const inspired = inspiredBy(p.description);
   const price = p.defaultDisplayedPrice ?? p.price ?? 0;
 
   // Only what the buying panel needs is sent to the browser. Sold-out variations are left out (lib/ecwid.js inStockOnly).
@@ -100,6 +105,8 @@ export default async function Product({ params }) {
           {trail.length > 0 && <p className="eyebrow">{trail.at(-1).name}</p>}
           {/* Product names can be long, so they use the plain heading style, not the 3D lettering. */}
           <Title text={p.name} chrome={false} />
+          {/* The well-known fragrance this one is inspired by, read from its description (lib/inspired-by.js). */}
+          {inspired && <p className="inspired-by">Inspired by <strong>{inspired}</strong></p>}
           <ProductBuy product={buy} currency={site.currency} />
           <ul className="assure">
             <li><Icon name="pin" /><span>Also in store at {site.address}</span></li>

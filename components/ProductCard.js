@@ -11,7 +11,11 @@ export default function ProductCard({ product: p }) {
           {p.image ? <img src={p.image} alt="" loading="lazy" width="400" height="400" /> : <div className="ph" />}
           {!p.inStock && <span className="tag">Out of stock</span>}
         </div>
-        <h3>{p.name}</h3>
+        {/* A fragrance also names the scent it is inspired by, so shoppers can spot one they know. */}
+        <h3>
+          {p.name}
+          {p.inspiredBy && <span className="inspired">Inspired by {p.inspiredBy}</span>}
+        </h3>
       </Link>
       <p className="price">{p.price}</p>
       {p.hasOptions && p.inStock ? (
