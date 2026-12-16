@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import site from "../site.config";
 import { whenEcwidReady } from "./EcwidScript";
+import TrustStrip from "./TrustStrip";
 
 // Header cart button with an item-count badge. Opens a drawer listing what is in the Ecwid cart.
 export default function CartButton() {
@@ -96,6 +97,7 @@ export default function CartButton() {
               Taxes are added at checkout.
               {site.checkout?.paymentEmail && " Pay by Interac e-Transfer after you order."}
             </p>
+            {cart.items.length > 0 && <TrustStrip compact />}
             {/* A normal link (full page load) so Ecwid's checkout always starts fresh on /cart. */}
             {cart.items.length > 0 && <a className="btn" href="/cart">Review cart and check out</a>}
           </div>

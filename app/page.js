@@ -1,6 +1,6 @@
 import Link from "next/link";
 import site from "../site.config";
-import { getCategories, getProducts, childrenOf } from "../lib/ecwid";
+import { getCategories, getProducts, getHomeFragrances, childrenOf } from "../lib/ecwid";
 import HeroArt from "../components/HeroArt";
 import Smoke from "../components/Smoke";
 import Title from "../components/Title";
@@ -11,9 +11,10 @@ import { Highlights, Hours, Cta, tel } from "../components/Sections";
 
 
 export default async function Home() {
-  const [all, latest] = await Promise.all([
+  const [all, latest, scents] = await Promise.all([
     getCategories(),
     getProducts({ sort: "ADDED_TIME_DESC", limit: 8 }),
+    getHomeFragrances(8),
   ]);
   const categories = childrenOf(all, 0); // top-level categories only
   const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(site.mapAddress || site.address)}&output=embed`;
@@ -97,6 +98,21 @@ export default async function Home() {
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {/* Fragrances: one bottle per well-known scent (site.config.js homeFragrances, lib/ecwid.js getHomeFragrances) */}
+      {scents.items.length > 0 && (
+        <section className="wrap section" aria-labelledby="scents-title">
+          <div className="section-head reveal">
+            <p className="eyebrow">Colognes and perfumes</p>
+            <h2 id="scents-title">Popular scents</h2>
+            <Link href={`/shop?category=${scents.categoryId}`} className="more-link">Find your scent <span aria-hidden="true">→</span></Link>
+          </div>
+          <p className="section-lead reveal">Inspired by the fragrances you already know, for a fraction of the price.</p>
+          <div className="grid four">
+            {scents.items.map((p) => <ProductCard key={p.id} product={p} />)}
+          </div>
         </section>
       )}
 

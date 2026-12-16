@@ -115,10 +115,12 @@ export default function ProductBuy({ product: p, currency }) {
     if (backup === `second choice ${name}`) setBackup(CLOSEST);
   };
 
-  // Phones: whenever the main button is off screen (above or below), a slim bar with the price and button stays at the bottom.
+  // Phones: once the main button has scrolled up past the top of the screen, a slim bar with the price and button
+  // stays at the bottom. It stays hidden while the button is still further down the page (e.g. while looking at
+  // the photos), so it never covers the product's name and price on the way in.
   useEffect(() => {
     if (!row.current) return;
-    const watch = new IntersectionObserver(([entry]) => setBar(!entry.isIntersecting));
+    const watch = new IntersectionObserver(([entry]) => setBar(!entry.isIntersecting && entry.boundingClientRect.top < 0));
     watch.observe(row.current);
     return () => watch.disconnect();
   }, []);

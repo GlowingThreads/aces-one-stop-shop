@@ -60,6 +60,12 @@ const site = {
   // The category that gets Men / Women / Unisex filters, built from lib/fragrance-audience.js rather than
   // real Lightspeed subcategories (so the Aces Fragrance site's collections stay as they are).
   audienceCategory: "Ace's Fragrance",
+  // Home page "Popular scents" row: Lightspeed product IDs to show first, in this order, e.g. [878005049].
+  // Left empty (or short), the row fills itself with one bottle per well-known scent, most imitated first.
+  homeFragrances: [],
+  // The "New" tag on product cards: the `count` most recently added products, if added in the last `days` days.
+  // Set to false to turn the tag off.
+  newProducts: { count: 12, days: 30 },
   // Kept off the website (they stay in Lightspeed). See lib/hidden.js for how this works.
   hiddenCategories: ["Candles, Sprays and Incense", "Papers and Wraps"], // category names; their subcategories are hidden too
                                            // (categories with no products to show are also left off automatically)
