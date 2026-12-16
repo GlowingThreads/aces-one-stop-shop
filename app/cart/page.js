@@ -3,6 +3,7 @@ import site from "../../site.config";
 import EcwidCart from "../../components/EcwidCart";
 import PageHero from "../../components/PageHero";
 import CopyText from "../../components/CopyText";
+import TrustStrip from "../../components/TrustStrip";
 
 export const metadata = { title: "Cart and checkout", robots: { index: false } };
 
@@ -60,6 +61,7 @@ export default function Cart() {
       <section className="wrap section">
         {site.storeId ? (
           <>
+            <TrustStrip />
             <HowOrderingWorks />
             <EcwidCart />
           </>

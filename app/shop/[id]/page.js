@@ -7,6 +7,7 @@ import ProductCard from "../../../components/ProductCard";
 import Gallery from "../../../components/Gallery";
 import Icon from "../../../components/Icon";
 import Title from "../../../components/Title";
+import TrustStrip from "../../../components/TrustStrip";
 import { tel } from "../../../components/Sections";
 import { colourSetup } from "../../../lib/colours";
 import { inspiredBy } from "../../../lib/inspired-by";
@@ -108,6 +109,7 @@ export default async function Product({ params }) {
           {/* The well-known fragrance this one is inspired by, read from its description (lib/inspired-by.js). */}
           {inspired && <p className="inspired-by">Inspired by <strong>{inspired}</strong></p>}
           <ProductBuy product={buy} currency={site.currency} />
+          <TrustStrip />
           <ul className="assure">
             <li><Icon name="pin" /><span>Also in store at {site.address}</span></li>
             <li><Icon name="phone" /><span>Questions? Call <a href={tel}>{site.phone}</a></span></li>
