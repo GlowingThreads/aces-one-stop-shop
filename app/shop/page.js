@@ -1,7 +1,7 @@
 import Link from "next/link";
 import site from "../../site.config";
 import {
-  getCategories, getProducts, getScents, getFacets, spellingFix, matchCategories,
+  getCategories, getProducts, getScents, getPriceRanges, spellingFix, matchCategories,
   pathTo, withDescendants, priceRange, SORTS, ecwidReady,
 } from "../../lib/ecwid";
 import ProductGrid from "../../components/ProductGrid";
@@ -19,13 +19,13 @@ const town = site.city.split(",")[0];
 const text = (value) => (typeof value === "string" ? value.slice(0, 100) : "");
 
 // Each category page gets its own title, description and address in search engines, e.g. "Bongs in Edmonton".
-// Searches and filtered views (scent, brand, price, sort, Men / Women) are kept out of search results, and point
+// Searches and filtered views (scent, price, sort, Men / Women) are kept out of search results, and point
 // to their plain category page as the one to list.
 export async function generateMetadata({ searchParams }) {
   const params = await searchParams;
   const categories = await getCategories();
   const active = pathTo(categories, Number(params.category) || 0).at(-1);
-  const filtered = Boolean(params.q || params.scent || params.sort || params.brand || params.price || params.for);
+  const filtered = Boolean(params.q || params.scent || params.sort || params.price || params.for);
   const robots = filtered ? { index: false, follow: true } : undefined;
 
   if (!active) {
@@ -65,29 +65,27 @@ export default async function Shop({ searchParams }) {
   const audienceHome = path.find((c) => c.audienceFilters);
   const audience = audienceHome ? audienceKey(params.for) : "";
   const scent = audienceHome ? text(params.scent) : "";
-  // Brand and price range: filters offered on category pages (lib/ecwid.js getFacets lists the choices).
-  const brand = active ? text(params.brand) : "";
+  // Price range: a filter offered on category pages (lib/ecwid.js getPriceRanges lists the choices).
   const price = priceRange(params.price)?.key || "";
 
-  const [{ items, total, next, error }, scents, facets] = await Promise.all([
-    getProducts({ categoryIds, keyword: q, sort, audience, scent, brand, price }),
+  const [{ items, total, next, error }, scents, priceRanges] = await Promise.all([
+    getProducts({ categoryIds, keyword: q, sort, audience, scent, price }),
     audienceHome ? getScents() : [],
-    active ? getFacets(categoryIds) : { brands: [], prices: [] },
+    active ? getPriceRanges(categoryIds) : [],
   ]);
   // A search with no results: try the words with typos fixed ("Did you mean …?").
   const suggestion = q && !error && items.length === 0 ? await spellingFix(q) : "";
   // Categories whose names match the search, offered as shortcuts above the results.
   const categoryMatches = q && !active ? matchCategories(categories, suggestion || q, 4) : [];
 
-  // Query string that keeps the current filter, for chip links and for "Load more". Who it is for, scent, brand
-  // and price are only kept while staying in the same category; the search words and sort always stay.
+  // Query string that keeps the current filter, for chip links and for "Load more". Who it is for, scent and
+  // price are only kept while staying in the same category; the search words and sort always stay.
   const query = (categoryId, forWho = audience, scentName = scent) => {
     const qs = new URLSearchParams();
     if (categoryId) qs.set("category", categoryId);
     const same = Boolean(categoryId) && categoryId === active?.id;
     if (forWho && same && audienceHome) qs.set("for", forWho);
     if (scentName && same && audienceHome) qs.set("scent", scentName);
-    if (brand && same) qs.set("brand", brand);
     if (price && (same || !categoryId)) qs.set("price", price);
     if (q) qs.set("q", q);
     if (sort) qs.set("sort", sort);
@@ -110,10 +108,9 @@ export default async function Shop({ searchParams }) {
     qs.set("q", words);
     return `/shop?${qs}`;
   };
-  // The current category and sort without the brand and price filters.
+  // The current category and sort without the price filter.
   const withoutFilters = () => {
     const qs = new URLSearchParams(query(active?.id));
-    qs.delete("brand");
     qs.delete("price");
     return `/shop${qs.toString() ? `?${qs}` : ""}`;
   };
@@ -123,15 +120,11 @@ export default async function Shop({ searchParams }) {
   const title = scent ? `Inspired by ${scent}` : active ? audienceTitle || active.name : "Shop";
   const eyebrow = scent || audienceLabel ? active.name : active ? "Shop" : "All products";
   const priceLabel = price ? priceRange(price).label : "";
-  const filterNote = [brand, priceLabel].filter(Boolean).join(", ");
+  const filterNote = priceLabel;
   // The category's description from Lightspeed, shown under its title on the unfiltered category page.
   const intro = active && !q && !scent && !audience && !filterNote ? String(active.description || "").trim() : "";
 
-  // Brand choices: the ones in this category, plus the current one if it has since run out.
-  const brands = facets.brands.length >= 2 || brand
-    ? [...facets.brands, ...(brand && !facets.brands.some((b) => b.name === brand) ? [{ name: brand, count: 0 }] : [])]
-    : [];
-  const prices = facets.prices.length >= 2 || price ? facets.prices : [];
+  const prices = priceRanges.length >= 2 || price ? priceRanges : [];
 
   return (
     <>
@@ -186,17 +179,6 @@ export default async function Shop({ searchParams }) {
               placeholder={audienceHome ? "Try a name, or “Sauvage”" : "Search products"}
             />
           </div>
-          {brands.length > 0 && (
-            <div className="field">
-              <label htmlFor="brand">Brand</label>
-              <select id="brand" name="brand" defaultValue={brand}>
-                <option value="">All brands</option>
-                {brands.map((b) => (
-                  <option key={b.name} value={b.name}>{b.name}{b.count ? ` (${b.count})` : ""}</option>
-                ))}
-              </select>
-            </div>
-          )}
           {prices.length > 0 && (
             <div className="field">
               <label htmlFor="price">Price</label>
@@ -239,8 +221,8 @@ export default async function Shop({ searchParams }) {
                 </Link>
               )}
               {filterNote && (
-                <Link className="search-tag-clear" href={withoutFilters()} aria-label="Clear the brand and price filters">
-                  <span aria-hidden="true">&times;</span> Clear filters
+                <Link className="search-tag-clear" href={withoutFilters()} aria-label="Clear the price filter">
+                  <span aria-hidden="true">&times;</span> Clear price
                 </Link>
               )}
             </span>
@@ -290,7 +272,7 @@ export default async function Shop({ searchParams }) {
               {q && active && <Link className="btn small" href={`/shop?q=${encodeURIComponent(q)}${sort ? `&sort=${sort}` : ""}`}>Search all categories</Link>}
               {q && <Link className="btn small ghost" href={withoutSearch(active?.id)}>{active ? `Show all ${active.name}` : "Clear search"}</Link>}
               {!q && scent && <Link className="btn small ghost" href={href(active.id, "", "")}>See all scents</Link>}
-              {!q && !scent && filterNote && <Link className="btn small ghost" href={withoutFilters()}>Clear filters</Link>}
+              {!q && !scent && filterNote && <Link className="btn small ghost" href={withoutFilters()}>Clear price filter</Link>}
               {!q && !scent && !filterNote && <Link className="btn small ghost" href="/shop">See all products</Link>}
             </div>
           </div>
