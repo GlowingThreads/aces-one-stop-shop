@@ -1,13 +1,12 @@
 import Link from "next/link";
 import site from "../../site.config";
 import {
-  getCategories, getProducts, getScents, getPriceRanges, spellingFix, matchCategories,
+  getCategories, getProducts, getPriceRanges, spellingFix, matchCategories,
   pathTo, withDescendants, priceRange, SORTS, ecwidReady,
 } from "../../lib/ecwid";
 import ProductGrid from "../../components/ProductGrid";
 import PageHero from "../../components/PageHero";
 import CategoryNav from "../../components/CategoryNav";
-import ScentPicker from "../../components/ScentPicker";
 import SearchBox from "../../components/SearchBox";
 import RecentlyViewed from "../../components/RecentlyViewed";
 import { AUDIENCES, audienceKey } from "../../lib/fragrance-audience";
@@ -19,13 +18,13 @@ const town = site.city.split(",")[0];
 const text = (value) => (typeof value === "string" ? value.slice(0, 100) : "");
 
 // Each category page gets its own title, description and address in search engines, e.g. "Bongs in Edmonton".
-// Searches and filtered views (scent, price, sort, Men / Women) are kept out of search results, and point
-// to their plain category page as the one to list.
+// Searches and filtered views (price, sort, Men / Women) are kept out of search results, and point to their
+// plain category page as the one to list.
 export async function generateMetadata({ searchParams }) {
   const params = await searchParams;
   const categories = await getCategories();
   const active = pathTo(categories, Number(params.category) || 0).at(-1);
-  const filtered = Boolean(params.q || params.scent || params.sort || params.price || params.for);
+  const filtered = Boolean(params.q || params.sort || params.price || params.for);
   const robots = filtered ? { index: false, follow: true } : undefined;
 
   if (!active) {
@@ -60,17 +59,14 @@ export default async function Shop({ searchParams }) {
   const path = pathTo(categories, Number(params.category) || 0); // empty when no (or an unknown) category
   const active = path.at(-1);
   const categoryIds = active ? withDescendants(categories, active.id) : undefined;
-  // Men / Women / Unisex filters and "Find your scent", only inside the category marked for them
-  // (site.config.js audienceCategory).
+  // Men / Women / Unisex filters, only inside the category marked for them (site.config.js audienceCategory).
   const audienceHome = path.find((c) => c.audienceFilters);
   const audience = audienceHome ? audienceKey(params.for) : "";
-  const scent = audienceHome ? text(params.scent) : "";
   // Price range: a filter offered on category pages (lib/ecwid.js getPriceRanges lists the choices).
   const price = priceRange(params.price)?.key || "";
 
-  const [{ items, total, next, error }, scents, priceRanges] = await Promise.all([
-    getProducts({ categoryIds, keyword: q, sort, audience, scent, price }),
-    audienceHome ? getScents() : [],
+  const [{ items, total, next, error }, priceRanges] = await Promise.all([
+    getProducts({ categoryIds, keyword: q, sort, audience, price }),
     active ? getPriceRanges(categoryIds) : [],
   ]);
   // A search with no results: try the words with typos fixed ("Did you mean …?").
@@ -78,21 +74,20 @@ export default async function Shop({ searchParams }) {
   // Categories whose names match the search, offered as shortcuts above the results.
   const categoryMatches = q && !active ? matchCategories(categories, suggestion || q, 4) : [];
 
-  // Query string that keeps the current filter, for chip links and for "Load more". Who it is for, scent and
-  // price are only kept while staying in the same category; the search words and sort always stay.
-  const query = (categoryId, forWho = audience, scentName = scent) => {
+  // Query string that keeps the current filter, for chip links and for "Load more". Who it is for and the price
+  // are only kept while staying in the same category; the search words and sort always stay.
+  const query = (categoryId, forWho = audience) => {
     const qs = new URLSearchParams();
     if (categoryId) qs.set("category", categoryId);
     const same = Boolean(categoryId) && categoryId === active?.id;
     if (forWho && same && audienceHome) qs.set("for", forWho);
-    if (scentName && same && audienceHome) qs.set("scent", scentName);
     if (price && (same || !categoryId)) qs.set("price", price);
     if (q) qs.set("q", q);
     if (sort) qs.set("sort", sort);
     return qs.toString();
   };
-  const href = (categoryId, forWho, scentName) => {
-    const qs = query(categoryId, forWho, scentName);
+  const href = (categoryId, forWho) => {
+    const qs = query(categoryId, forWho);
     return `/shop${qs ? `?${qs}` : ""}`;
   };
   // The same view with the search words dropped (keeps the category and sort), for "Clear search".
@@ -109,7 +104,7 @@ export default async function Shop({ searchParams }) {
     return `/shop?${qs}`;
   };
   // The current category and sort without the price filter.
-  const withoutFilters = () => {
+  const withoutPrice = () => {
     const qs = new URLSearchParams(query(active?.id));
     qs.delete("price");
     return `/shop${qs.toString() ? `?${qs}` : ""}`;
@@ -117,13 +112,11 @@ export default async function Shop({ searchParams }) {
 
   const audienceLabel = AUDIENCES.find((a) => a.key === audience)?.label || "";
   const audienceTitle = audienceLabel ? `${active?.name} for ${audienceLabel === "Unisex" ? "everyone" : audienceLabel.toLowerCase()}` : "";
-  const title = scent ? `Inspired by ${scent}` : active ? audienceTitle || active.name : "Shop";
-  const eyebrow = scent || audienceLabel ? active.name : active ? "Shop" : "All products";
+  const title = active ? audienceTitle || active.name : "Shop";
+  const eyebrow = audienceLabel ? active.name : active ? "Shop" : "All products";
   const priceLabel = price ? priceRange(price).label : "";
-  const filterNote = priceLabel;
   // The category's description from Lightspeed, shown under its title on the unfiltered category page.
-  const intro = active && !q && !scent && !audience && !filterNote ? String(active.description || "").trim() : "";
-
+  const intro = active && !q && !audience && !price ? String(active.description || "").trim() : "";
   const prices = priceRanges.length >= 2 || price ? priceRanges : [];
 
   return (
@@ -146,28 +139,18 @@ export default async function Shop({ searchParams }) {
       {!error && (
         <p>
           {total} {total === 1 ? "product" : "products"}{q ? ` matching "${q}"` : ""}
-          {scent && audienceLabel ? ` for ${audienceLabel.toLowerCase()}` : ""}
-          {filterNote ? ` (${filterNote})` : ""}
+          {priceLabel ? ` (${priceLabel})` : ""}
         </p>
       )}
     </PageHero>
     <section className={`wrap section${categories.length ? " shop-layout" : ""}`}>
       <CategoryNav
         categories={categories} path={path} audience={audience}
-        total={q || error || scent || filterNote ? undefined : total} counts={!q}
-        href={(id, forWho) => href(id, forWho, forWho ? scent : "")}
+        total={q || error || price ? undefined : total} counts={!q}
+        href={(id, forWho) => href(id, forWho)}
       />
 
       <div className="shop-main">
-        {audienceHome && (
-          <ScentPicker
-            scents={scents}
-            current={scent}
-            href={(name) => href(active.id, audience, name)}
-            hidden={{ category: active.id, for: audience, sort }}
-          />
-        )}
-
         <form action="/shop" className="search" role="search">
           {active && <input type="hidden" name="category" value={active.id} />}
           {audience && <input type="hidden" name="for" value={audience} />}
@@ -199,15 +182,14 @@ export default async function Shop({ searchParams }) {
           <button className="btn" type="submit">Apply</button>
         </form>
 
-        {(q || scent || filterNote) && (
-          // Searches and filters stay on while customers click around, so they are shown plainly, each with a
+        {(q || price) && (
+          // A search or price filter stays on while customers click around, so it is shown plainly, each with a
           // one-click clear.
           <div className="search-tag" role="status">
             <span>
-              {q ? <>Searching for <strong>&ldquo;{q}&rdquo;</strong></> : scent ? <>Showing scents inspired by <strong>{scent}</strong></> : <>Showing</>}
-              {q && scent ? <> inspired by <strong>{scent}</strong></> : null}
-              {filterNote ? <> <strong>{filterNote}</strong></> : null}
-              {active && !scent ? <> in {active.name}</> : null}
+              {q ? <>Searching for <strong>&ldquo;{q}&rdquo;</strong></> : <>Showing</>}
+              {priceLabel ? <> <strong>{priceLabel}</strong></> : null}
+              {active ? <> in {active.name}</> : null}
             </span>
             <span className="search-tag-actions">
               {q && (
@@ -215,13 +197,8 @@ export default async function Shop({ searchParams }) {
                   <span aria-hidden="true">&times;</span> Clear search
                 </Link>
               )}
-              {!q && scent && (
-                <Link className="search-tag-clear" href={href(active.id, audience, "")} aria-label={`Show all scents, not only ones inspired by ${scent}`}>
-                  <span aria-hidden="true">&times;</span> All scents
-                </Link>
-              )}
-              {filterNote && (
-                <Link className="search-tag-clear" href={withoutFilters()} aria-label="Clear the price filter">
+              {price && (
+                <Link className="search-tag-clear" href={withoutPrice()} aria-label="Clear the price filter">
                   <span aria-hidden="true">&times;</span> Clear price
                 </Link>
               )}
@@ -253,13 +230,11 @@ export default async function Shop({ searchParams }) {
         ) : items.length === 0 ? (
           <div className="notice">
             {q && active ? (
-              <p>Nothing matches &ldquo;{q}&rdquo; in {active.name}{scent ? ` inspired by ${scent}` : ""}{filterNote ? ` (${filterNote})` : ""}.</p>
+              <p>Nothing matches &ldquo;{q}&rdquo; in {active.name}{priceLabel ? ` (${priceLabel})` : ""}.</p>
             ) : q ? (
-              <p>Nothing matches &ldquo;{q}&rdquo;{filterNote ? ` (${filterNote})` : ""}. Try fewer or different words.</p>
-            ) : scent ? (
-              <p>No scents inspired by {scent}{audienceLabel ? ` for ${audienceLabel.toLowerCase()}` : ""} right now.</p>
-            ) : filterNote ? (
-              <p>Nothing in {active?.name || "the shop"} matches {filterNote} right now.</p>
+              <p>Nothing matches &ldquo;{q}&rdquo;{priceLabel ? ` (${priceLabel})` : ""}. Try fewer or different words.</p>
+            ) : price ? (
+              <p>Nothing in {active?.name || "the shop"} is {priceLabel.toLowerCase()} right now.</p>
             ) : (
               <p>No products here right now.</p>
             )}
@@ -271,9 +246,8 @@ export default async function Shop({ searchParams }) {
             <div className="notice-actions">
               {q && active && <Link className="btn small" href={`/shop?q=${encodeURIComponent(q)}${sort ? `&sort=${sort}` : ""}`}>Search all categories</Link>}
               {q && <Link className="btn small ghost" href={withoutSearch(active?.id)}>{active ? `Show all ${active.name}` : "Clear search"}</Link>}
-              {!q && scent && <Link className="btn small ghost" href={href(active.id, "", "")}>See all scents</Link>}
-              {!q && !scent && filterNote && <Link className="btn small ghost" href={withoutFilters()}>Clear price filter</Link>}
-              {!q && !scent && !filterNote && <Link className="btn small ghost" href="/shop">See all products</Link>}
+              {!q && price && <Link className="btn small ghost" href={withoutPrice()}>Clear price filter</Link>}
+              {!q && !price && <Link className="btn small ghost" href="/shop">See all products</Link>}
             </div>
           </div>
         ) : (

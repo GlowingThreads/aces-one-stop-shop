@@ -19,8 +19,6 @@ export async function GET(request) {
     keyword: (params.get("q") || "").slice(0, 100),
     sort: sort in SORTS ? sort : "",
     audience: inAudienceCategory ? audienceKey(params.get("for")) : "",
-    // "Find your scent": only the fragrances inspired by this scent (lib/inspired-by.js).
-    scent: inAudienceCategory ? (params.get("scent") || "").slice(0, 100) : "",
     // Price-range filter, offered on category pages.
     price: priceRange(params.get("price"))?.key || "",
     offset,
