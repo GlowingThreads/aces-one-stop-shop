@@ -476,6 +476,10 @@ input::placeholder { color: var(--silver-lo); }
 .ph { background: url("/spade-plain.webp") center / 38% no-repeat, radial-gradient(circle at 50% 40%, #1a1f23, #08090a 75%); background-blend-mode: luminosity; opacity: 0.55; }
 .card h3 { font: 600 var(--t-md) / 1.3 var(--font-body), sans-serif; margin: 0; padding-inline: var(--s1); }
 .card-link:hover h3 { text-decoration: underline; text-underline-offset: 0.2em; }
+/* A fragrance's "Inspired by ..." line, part of its name on the card */
+.card h3 .inspired { display: block; margin-top: 0.2rem; font-weight: 500; font-size: var(--t-sm); color: #7fe3b8; }
+.inspired-by { margin: calc(-1 * var(--s2)) 0 var(--s4); color: var(--silver); font-size: var(--t-md); }
+.inspired-by strong { color: #7fe3b8; font-weight: 600; }
 .price { margin: 0; color: var(--silver-hi); font: 500 var(--t-md) var(--font-display), sans-serif; }
 .card .price { margin-bottom: var(--s2); padding-inline: var(--s1); }
 .card .btn { margin-top: auto; width: 100%; }
