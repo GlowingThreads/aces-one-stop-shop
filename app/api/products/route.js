@@ -21,8 +21,7 @@ export async function GET(request) {
     audience: inAudienceCategory ? audienceKey(params.get("for")) : "",
     // "Find your scent": only the fragrances inspired by this scent (lib/inspired-by.js).
     scent: inAudienceCategory ? (params.get("scent") || "").slice(0, 100) : "",
-    // Brand and price-range filters, offered on category pages.
-    brand: categoryIds?.length ? (params.get("brand") || "").slice(0, 100) : "",
+    // Price-range filter, offered on category pages.
     price: priceRange(params.get("price"))?.key || "",
     offset,
   });
