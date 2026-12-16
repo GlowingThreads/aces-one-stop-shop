@@ -2,6 +2,7 @@ import site from "../../site.config";
 import PageHero from "../../components/PageHero";
 import Icon from "../../components/Icon";
 import { Hours, tel } from "../../components/Sections";
+import { storeLd, ldJson } from "../../lib/structured";
 
 export const metadata = {
   title: "Find Us",
@@ -11,20 +12,9 @@ export const metadata = {
 export default function FindUs() {
   const src = `https://maps.google.com/maps?q=${encodeURIComponent(site.mapAddress || site.address)}&output=embed`;
   const directions = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(site.mapAddress || site.address)}`;
-  const ld = {
-    "@context": "https://schema.org",
-    "@type": "Store",
-    name: site.name,
-    url: site.url,
-    telephone: site.phone,
-    address: site.address,
-    email: site.email || undefined,
-    openingHours: site.hoursForSearch || undefined,
-    sameAs: site.googleUrl,
-  };
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(storeLd()) }} />
       <PageHero eyebrow="Come by" title="Find us">
         <p>{site.address}</p>
       </PageHero>

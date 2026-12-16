@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<!-- Form definitions for Netlify Forms. Netlify reads this file when the site is deployed and sets up the forms
+     named here; the real forms on the site (components/EmailSignup.js and components/BackInStock.js) send their
+     answers to this file's address. Keep the field names in step with those components. -->
+<html lang="en">
+  <head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Forms</title></head>
+  <body>
+    <form name="newsletter" data-netlify="true" netlify-honeypot="company" hidden>
+      <input type="email" name="email">
+      <input name="company">
+    </form>
+    <form name="back-in-stock" data-netlify="true" netlify-honeypot="company" hidden>
+      <input type="email" name="email">
+      <input name="product">
+      <input name="product-id">
+      <input name="product-url">
+      <input name="company">
+    </form>
+  </body>
+</html>

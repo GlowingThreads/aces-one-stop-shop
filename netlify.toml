@@ -1,0 +1,10 @@
+# Netlify settings kept with the code. Build settings stay as they are in the Netlify dashboard.
+
+# Netlify's own address for the site (acesonestop.netlify.app) sends visitors, and search engines, to the real
+# domain, so there is only one copy of the site to index. Deploy previews and branch deploys have their own
+# addresses (e.g. deploy-preview-12--acesonestop.netlify.app) and are not affected.
+[[redirects]]
+  from = "https://acesonestop.netlify.app/*"
+  to = "https://acesonestopshop.com/:splat"
+  status = 301
+  force = true

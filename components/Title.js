@@ -9,12 +9,21 @@ import { showSnap } from "../lib/titleSnapshot";
 // solid letters with bevelled edges that mirror soft surroundings, in the style of the logo.
 // See lib/chromeText.js for the drawing. `lines` splits a title so each line sits on its own row.
 
-// The 3D code is fetched in the background as soon as any page with a title loads, and kept.
-// `chromeText` is filled in when it has arrived.
+// The 3D code (about 400 KB) is fetched in the background once the first title is on screen and the browser is
+// idle, so it never delays the page itself, and then kept for later pages. Visitors who have asked to save data
+// keep the plain heading and the 3D code is not fetched at all. `chromeText` is filled in when it has arrived.
 let chromeText = null;
-const loading = typeof window === "undefined"
-  ? null
-  : import("../lib/chromeText").then((module) => { chromeText = module; return module.prepare().then(() => module); }).catch(() => null);
+let loading = null;
+function loadChrome() {
+  if (loading || typeof window === "undefined") return loading;
+  if (navigator.connection?.saveData) return (loading = Promise.resolve(null));
+  const whenIdle = new Promise((done) => (window.requestIdleCallback ? requestIdleCallback(done, { timeout: 1200 }) : setTimeout(done, 200)));
+  loading = whenIdle
+    .then(() => import("../lib/chromeText"))
+    .then((module) => { chromeText = module; return module.prepare().then(() => module); })
+    .catch(() => null);
+  return loading;
+}
 
 // Runs before the browser paints, so on later pages the chrome is in place from the first frame.
 const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -42,7 +51,7 @@ export default function Title({ text, lines = [text], chrome = true }) {
         picture = null;
         if (!drew) el.classList.remove("is-3d", "instant"); // back to the plain heading
       };
-      loading?.then((module) => {
+      loadChrome()?.then((module) => {
         if (cancelled) return;
         if (!module) return settle(false);
         stop = module.mountChromeText(el, { instant: Boolean(picture), onSettled: settle });

@@ -816,3 +816,73 @@ html:not([data-age="ok"]) body { overflow: hidden; }
   .heady-artist-head { align-items: flex-start; gap: var(--s4); }
   .heady-avatar { width: 4rem; height: 4rem; }
 }
+
+/* ---------- Search suggestions (components/SearchBox.js) ---------- */
+.search { position: relative; z-index: 5; } /* keeps the suggestion list above the product grid */
+.searchbox { position: relative; }
+.searchbox input { width: 100%; }
+.suggest {
+  position: absolute; left: 0; top: calc(100% + 0.4rem); z-index: 20; width: max(100%, min(34rem, calc(100vw - 2rem))); max-height: min(28rem, 70vh); overflow-y: auto;
+  padding: var(--s2); border: 1px solid transparent; border-radius: var(--r-sm);
+  background: linear-gradient(180deg, #121618, #07090a) padding-box, var(--edge) border-box;
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.9);
+}
+.suggest-note { margin: 0; padding: var(--s2) var(--s3); font-size: var(--t-sm); color: var(--silver-lo); }
+.suggest-note strong { color: var(--silver-hi); }
+.suggest-item { display: flex; align-items: center; gap: var(--s3); min-height: 2.9rem; padding: var(--s2) var(--s3); border-radius: 8px; color: var(--silver-hi); }
+.suggest-item.on { background: rgba(127, 227, 184, 0.1); box-shadow: inset 0 0 0 1px rgba(127, 227, 184, 0.35); }
+.suggest-item img, .suggest-ph { flex: none; width: 44px; height: 44px; border-radius: 8px; object-fit: contain; background: #0d0f11; box-shadow: inset 0 0 0 1px var(--line); }
+.suggest-kind { flex: none; padding: 0.1rem 0.55rem; border-radius: 999px; font-size: var(--t-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--green-deep); background: linear-gradient(180deg, #c8f5df, #7fe3b8); }
+.suggest-name { flex: 1; min-width: 0; display: grid; font-size: var(--t-sm); line-height: 1.3; }
+.suggest-name small { color: #7fe3b8; font-size: var(--t-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.suggest-meta { flex: none; font-size: var(--t-sm); font-variant-numeric: tabular-nums; color: var(--silver-lo); }
+.suggest-all { display: block; width: 100%; margin-top: var(--s1); padding: var(--s3); border: 0; border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; background: none; color: var(--silver-hi); font: 600 var(--t-sm) var(--font-body), sans-serif; text-align: left; cursor: pointer; }
+.suggest-all:hover { background: rgba(255, 255, 255, 0.04); }
+
+/* Search: matching categories, "Did you mean", and the filter clear buttons */
+.search-tag-actions { display: inline-flex; flex-wrap: wrap; gap: var(--s2); }
+.search-cats { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-bottom: var(--s4); }
+.search-cats-label { font-size: var(--t-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--silver-lo); margin-right: var(--s1); }
+.search-cat { display: inline-flex; align-items: center; gap: var(--s2); min-height: 2.3rem; padding: 0.25rem 0.5rem 0.25rem 0.95rem; border: 1px solid transparent; border-radius: 999px; font-size: var(--t-sm); color: var(--silver-hi); background: linear-gradient(180deg, #14181b, #090b0c) padding-box, var(--edge) border-box; }
+.search-cat:hover { background: linear-gradient(180deg, #1d2328, #0c0f11) padding-box, var(--edge-hi) border-box; }
+.search-cat small { min-width: 1.5rem; padding: 0 0.4rem; border-radius: 999px; font-size: var(--t-xs); text-align: center; color: var(--silver-lo); background: rgba(255, 255, 255, 0.06); }
+.did-you-mean { font-size: var(--t-lg); }
+.did-you-mean a { color: #7fe3b8; }
+.category-intro { margin-bottom: var(--s3); font-size: var(--t-md); color: var(--silver); max-width: 62ch; }
+.category-intro p { margin: 0 0 var(--s2); }
+.category-intro a { text-decoration: underline; text-underline-offset: 0.2em; }
+
+/* Recently viewed: same grid as "You may also like" */
+.shop-main .recent { margin-top: var(--s7); }
+
+/* ---------- Email sign-up and "tell me when it is back" (components/EmailSignup.js, BackInStock.js) ---------- */
+.signup { margin-top: var(--s5); max-width: 26rem; }
+.signup label, .restock label { display: block; margin-bottom: var(--s2); color: var(--silver-hi); font-weight: 600; }
+.signup-row { display: flex; gap: var(--s2); }
+.signup-row input { flex: 1; min-width: 0; }
+.signup-row .btn { flex: none; }
+.signup-msg { margin: var(--s2) 0 0; font-size: var(--t-xs); color: var(--silver-lo); }
+.signup-msg.bad { color: #ffb4a8; }
+.signup-done { margin-top: var(--s5); padding: var(--s3) var(--s4); border-radius: var(--r-sm); color: var(--silver-hi); background: rgba(127, 227, 184, 0.08); box-shadow: inset 0 0 0 1px rgba(127, 227, 184, 0.35); }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.restock { margin-top: var(--s4); padding: var(--s4) var(--s5); border-radius: var(--r-sm); background: rgba(127, 227, 184, 0.06); box-shadow: inset 0 0 0 1px rgba(127, 227, 184, 0.3); }
+.restock h2 { margin: 0 0 var(--s2); font-size: var(--t-lg); }
+.restock label { font-weight: 400; color: var(--silver); }
+.restock p { margin: 0; }
+
+
+/* ---------- Customer reviews (components/Reviews.js) ---------- */
+.reviews { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--s4); }
+.reviews figure { margin: 0; height: 100%; display: flex; flex-direction: column; gap: var(--s3); padding: var(--s5); border: 1px solid transparent; border-radius: var(--r); background: var(--glass) padding-box, var(--edge) border-box; box-shadow: var(--shadow); }
+.review-stars { margin: 0; color: #f5c84b; letter-spacing: 0.15em; }
+.reviews blockquote { margin: 0; flex: 1; }
+.reviews blockquote p { margin: 0; color: var(--silver-hi); line-height: 1.55; }
+.reviews figcaption { font-size: var(--t-sm); color: var(--silver-lo); }
+
+/* ---------- Policies page ---------- */
+.policies section { scroll-margin-top: 6rem; margin-bottom: var(--s6); }
+.policies section h2 { margin-bottom: var(--s3); }
+.policies .howto-ship { margin-bottom: var(--s3); }
+.toc { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); }
+.toc a { display: block; padding: var(--s2) 0; border-bottom: 1px solid var(--line); color: var(--silver-hi); }
+.toc a:hover { color: #7fe3b8; }

@@ -7,8 +7,9 @@ import Title from "../components/Title";
 import Stars from "../components/Stars";
 import Icon from "../components/Icon";
 import ProductCard from "../components/ProductCard";
+import Reviews from "../components/Reviews";
 import { Highlights, Hours, Cta, tel } from "../components/Sections";
-
+import { storeLd, ldJson } from "../lib/structured";
 
 export default async function Home() {
   const [all, latest, scents] = await Promise.all([
@@ -25,6 +26,9 @@ export default async function Home() {
 
   return (
     <>
+      {/* The store's details for Google Search and Maps (lib/structured.js) */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(storeLd()) }} />
+
       {/* Hero */}
       <section className="hero">
         <Smoke />
@@ -140,6 +144,9 @@ export default async function Home() {
         </div>
         <Highlights />
       </section>
+
+      {/* Customer quotes from Google, once some are added to site.config.js reviews */}
+      <Reviews />
 
       {/* Visit */}
       <section className="wrap section" aria-labelledby="visit-title">

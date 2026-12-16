@@ -9,6 +9,7 @@ import AgeGate from "../components/AgeGate";
 import EcwidScript from "../components/EcwidScript";
 import Effects from "../components/Effects";
 import Toaster from "../components/Toaster";
+import Analytics from "../components/Analytics";
 
 const display = Unbounded({ subsets: ["latin"], variable: "--font-display" });
 const body = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-body" });
@@ -46,6 +47,7 @@ export default function RootLayout({ children }) {
         <Effects />
         <AgeGate minAge={site.minAge} />
         <EcwidScript storeId={site.storeId} />
+        <Analytics />
       </body>
     </html>
   );
