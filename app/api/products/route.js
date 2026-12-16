@@ -1,7 +1,7 @@
 // JSON endpoint used by the shop's "Load more" button.
 // It runs on the server, so the Ecwid token never reaches the browser.
 // `offset` is the `next` value from the previous page (hidden products mean it is not simply a count).
-import { getCategories, getProducts, withDescendants, SORTS } from "../../../lib/ecwid";
+import { getCategories, getProducts, withDescendants, priceRange, SORTS } from "../../../lib/ecwid";
 import { audienceKey } from "../../../lib/fragrance-audience";
 
 export async function GET(request) {
@@ -21,6 +21,9 @@ export async function GET(request) {
     audience: inAudienceCategory ? audienceKey(params.get("for")) : "",
     // "Find your scent": only the fragrances inspired by this scent (lib/inspired-by.js).
     scent: inAudienceCategory ? (params.get("scent") || "").slice(0, 100) : "",
+    // Brand and price-range filters, offered on category pages.
+    brand: categoryIds?.length ? (params.get("brand") || "").slice(0, 100) : "",
+    price: priceRange(params.get("price"))?.key || "",
     offset,
   });
   return Response.json(result, { status: result.error ? 502 : 200 });

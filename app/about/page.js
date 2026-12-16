@@ -22,7 +22,7 @@ export default function About() {
           </p>
           <p>
             Whether you are a daily enthusiast or just stopping by for the essentials, we stock a massive selection of
-            glassware, dab setups, grinders, rolling papers, vaporizers and smoking accessories to fit every style and budget.
+            glassware, dab setups, grinders, vaporizers, smoking accessories and fragrances to fit every style and budget.
           </p>
           <p>
             Our team is passionate about what we carry. We pride ourselves on fair, competitive pricing, loyalty perks,

@@ -1,11 +1,20 @@
 // Edit the placeholders below. Everything on the site reads from this file.
+
+// The address from the environment, unless it is missing or Netlify's own *.netlify.app address.
+function siteUrl(fromEnv, domain) {
+  const value = String(fromEnv || "").trim().replace(/\/+$/, "");
+  return value && !/\.netlify\.app$/i.test(value) ? value : domain;
+}
 const site = {
   name: "Ace's One Stop Shop",
   storeId: process.env.NEXT_PUBLIC_ECWID_STORE_ID || "",
   publicToken: process.env.ECWID_PUBLIC_TOKEN || "",
   // Host of the storefront script, taken from the "custom code" snippet in your Lightspeed admin.
   scriptHost: "app.business.shop",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000", // your live domain, e.g. https://acesshop.ca
+  // The site's official address, used for links in search engines, the sitemap and shared links.
+  // NEXT_PUBLIC_SITE_URL can override it, except with a *.netlify.app address: that is only Netlify's
+  // backup address for the same site, and search engines should credit the real domain.
+  url: siteUrl(process.env.NEXT_PUBLIC_SITE_URL, "https://acesonestopshop.com"),
   currency: "CAD",
   minAge: 19,
   city: "Edmonton, Alberta",
@@ -79,11 +88,26 @@ const site = {
     872291919, // in-store "Geekbar Pulse 2": its photos show the Pulse X; replaced online by the flavour version
   ],                                       // Lightspeed product IDs to hide regardless of the rules
   shownProducts: [],                       // product IDs to show even if a rule would hide them
+  // Customer quotes for the home page, copied word for word from your Google reviews, e.g.
+  // { quote: "Huge selection and friendly staff.", name: "Sam K.", rating: 5 }. The section stays hidden while empty.
+  reviews: [],
+  // Store policies, shown on the Policies page (/policies). The payment, shipping, pickup and age sections are built
+  // from the settings above. Write your returns and exchanges terms here; that section only appears once it is set.
+  policies: {
+    returns: "",
+  },
+  // Visitor statistics. Fill in one (or both) to turn it on; nothing is loaded while both are empty.
+  //   googleId   a Google Analytics 4 measurement ID, e.g. "G-ABC123XYZ"
+  //   plausible  your site's domain in Plausible Analytics, e.g. "acesonestopshop.com"
+  analytics: { googleId: "", plausible: "" },
+  // The "New arrivals by email" sign-up in the footer. Sign-ups, and "tell me when it is back" requests from
+  // sold-out product pages, arrive in Netlify: Project > Forms. Set to false to remove the sign-up.
+  emailSignup: true,
   // Home page: the line under the store name, and the three "what we carry" blocks. Edit freely.
   tagline: "Glassware, smoking accessories and nicotine vapes under one roof. Browse the range online or stop by the store.",
   highlights: [
     { icon: "glass", title: "Glassware", text: "Hand pipes, water pipes, bubblers and dab rigs, from everyday pieces to detailed showpieces." },
-    { icon: "tools", title: "Accessories", text: "Grinders, rolling papers, storage and the small parts that keep a collection in good order." },
+    { icon: "tools", title: "Accessories", text: "Grinders, torches, storage, scales and the small parts that keep a collection in good order." },
     { icon: "vape", title: "Vapes", text: "Nicotine vape devices, disposables, pods and e-liquid for adult customers." },
   ],
 };
