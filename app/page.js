@@ -111,7 +111,7 @@ export default async function Home() {
           <div className="section-head reveal">
             <p className="eyebrow">Colognes and perfumes</p>
             <h2 id="scents-title">Popular scents</h2>
-            <Link href={`/shop?category=${scents.categoryId}`} className="more-link">Find your scent <span aria-hidden="true">→</span></Link>
+            <Link href={`/shop?category=${scents.categoryId}`} className="more-link">Shop all fragrances <span aria-hidden="true">→</span></Link>
           </div>
           <p className="section-lead reveal">Inspired by the fragrances you already know, for a fraction of the price.</p>
           <div className="grid four">

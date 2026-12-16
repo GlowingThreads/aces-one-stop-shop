@@ -393,26 +393,6 @@ input::placeholder { color: var(--silver-lo); }
 
 /* 7. Shop */
 .search { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s3); margin-bottom: var(--s5); padding: var(--s4); }
-/* "Find your scent" at the top of the fragrance category (components/ScentPicker.js) */
-.scent-picker { margin-bottom: var(--s4); padding: var(--s5); border-radius: var(--r); background: radial-gradient(ellipse 80% 120% at 100% 0%, rgba(20, 112, 76, 0.45), transparent 70%), var(--glass); box-shadow: var(--shadow), inset 0 0 0 1px rgba(127, 227, 184, 0.25); }
-.scent-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s3) var(--s5); }
-.scent-head h2 { margin: 0 0 var(--s1); background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; width: fit-content; }
-.scent-head p { margin: 0; color: var(--silver); font-size: var(--t-sm); }
-.scent-form { display: flex; gap: var(--s2); flex: 0 1 24rem; min-width: min(100%, 16rem); }
-.scent-form select { flex: 1; min-width: 0; }
-.scent-chips { list-style: none; display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s4) 0 0; padding: 0; }
-.scent-chip { display: inline-flex; align-items: center; gap: var(--s2); min-height: 2.3rem; padding: 0.25rem 0.4rem 0.25rem 0.9rem; border: 1px solid transparent; border-radius: 999px; font-size: var(--t-sm); color: var(--silver-hi); background: linear-gradient(180deg, #14181b, #090b0c) padding-box, var(--edge) border-box; transition: background 0.15s; }
-.scent-chip:hover { background: linear-gradient(180deg, #1d2328, #0c0f11) padding-box, var(--edge-hi) border-box; }
-.scent-chip.on { color: var(--green-deep); font-weight: 600; background: linear-gradient(180deg, #c8f5df, #7fe3b8); }
-.scent-count { min-width: 1.5rem; padding: 0 0.4rem; border-radius: 999px; font-size: var(--t-xs); text-align: center; color: var(--silver-lo); background: rgba(255, 255, 255, 0.06); }
-.scent-chip.on .scent-count { color: var(--green-deep); background: rgba(255, 255, 255, 0.4); }
-@media (max-width: 520px) {
-  .scent-picker { padding: var(--s4); }
-  /* One swipeable row of scent buttons instead of a tall stack */
-  .scent-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: calc(-1 * var(--s4)); padding-right: var(--s4); }
-  .scent-chips::-webkit-scrollbar { display: none; }
-  .scent-chip { white-space: nowrap; }
-}
 .field.grow { flex: 1 1 200px; }
 /* Active search shown above the categories, with a one-click clear */
 .search-tag { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s4); margin-bottom: var(--s4); padding: var(--s3) var(--s4); border-radius: var(--r-sm); background: rgba(127, 227, 184, 0.08); box-shadow: inset 0 0 0 1px rgba(127, 227, 184, 0.35); font-size: var(--t-sm); }
