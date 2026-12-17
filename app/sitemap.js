@@ -15,5 +15,14 @@ export default async function sitemap() {
   const categoryPages = categories.map((c) => ({ url: `${site.url}/shop?category=${c.id}`, changeFrequency: "daily" }));
   // Heady pieces are kept out of the main shop list, so they are added here (photographed pieces only).
   const ids = [...shopIds, ...heady.artists.flatMap((a) => a.pieces.map((p) => p.id))];
-  return [...pages, ...categoryPages, ...ids.map((id) => ({ url: `${site.url}/shop/${id}`, changeFrequency: "daily" }))];
+  // Each heady artist's own page, for the artists the Heady Glass page shows a tile for.
+  const artistPages = heady.artists
+    .filter((a) => a.pieces.length || a.isArtist)
+    .map((a) => ({ url: `${site.url}/heady-glass/${a.slug}`, changeFrequency: "daily" }));
+  return [
+    ...pages,
+    ...categoryPages,
+    ...artistPages,
+    ...ids.map((id) => ({ url: `${site.url}/shop/${id}`, changeFrequency: "daily" })),
+  ];
 }

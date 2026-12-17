@@ -2,7 +2,6 @@ import Link from "next/link";
 import site from "../../site.config";
 import { getHeady, ecwidReady } from "../../lib/ecwid";
 import PageHero from "../../components/PageHero";
-import ProductCard from "../../components/ProductCard";
 import { tel } from "../../components/Sections";
 
 export const metadata = {
@@ -15,15 +14,16 @@ export const metadata = {
 // photographed piece appears without a redeploy.
 export const dynamic = "force-dynamic";
 
-// The pieces come from Lightspeed (see lib/ecwid.js getHeady): the Heady Glass category and heady Brands, grouped
-// by artist subcategory or, failing that, by product name. An artist subcategory's photo and description show
-// with its name. A piece shows here only once it has a photo in Lightspeed. None are listed in the main shop.
+// The pieces come from Lightspeed (see lib/ecwid.js getHeady): the Heady Glass category, heady Brands and the artists
+// named in site.config.js headyArtists. This page shows one tile per artist; each tile opens the artist's own page
+// (app/heady-glass/[artist]/page.js) with their pieces. A piece counts only once it has a photo in Lightspeed.
+// None are listed in the main shop.
 export default async function HeadyGlass() {
   const { intro, artists, waiting, error } = await getHeady();
   const pieceCount = artists.reduce((n, a) => n + a.pieces.length, 0);
-  // Photographed groups first, so the page opens on pictures. Artist subcategories with nothing photographed
-  // yet still show (as "photos coming soon"); groups made from product names only show once they have a photo.
-  const groups = [...artists.filter((a) => a.pieces.length), ...artists.filter((a) => !a.pieces.length && a.isArtist)];
+  // Artists with photographed pieces first, so the page opens on pictures. Artist subcategories with nothing
+  // photographed yet still get a tile ("photos coming soon"); name-only groups appear once they have a photo.
+  const tiles = [...artists.filter((a) => a.pieces.length), ...artists.filter((a) => !a.pieces.length && a.isArtist)];
 
   return (
     <>
@@ -39,7 +39,7 @@ export default async function HeadyGlass() {
           ) : (
             <p className="lead">
               Every heady piece is made by hand, so no two are the same. When one sells it is gone, and new work
-              comes in from our artists all the time.
+              comes in from our artists all the time. Pick an artist to see their pieces.
             </p>
           )}
           <div className="heady-intro-actions">
@@ -47,23 +47,6 @@ export default async function HeadyGlass() {
             <a className="btn small ghost" href={tel}>Call {site.phone}</a>
           </div>
         </div>
-
-        {groups.length > 1 && (
-          // Quick links to each artist further down the page
-          <nav className="heady-index" aria-label="Artists">
-            <span className="heady-index-label">Artists</span>
-            <ul>
-              {groups.map((a) => (
-                <li key={a.key}>
-                  <a href={`#${a.key}`}>
-                    {a.name}
-                    {a.pieces.length > 0 && <span className="cat-count">{a.pieces.length}</span>}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
 
         {error ? (
           <div className="notice" role="alert">
@@ -85,35 +68,29 @@ export default async function HeadyGlass() {
           )
         )}
 
-        {!error && groups.map((a) => (
-          <article className="heady-artist" id={a.key} key={a.key} aria-labelledby={`${a.key}-name`}>
-            <header className="heady-artist-head">
-              {a.image && <img className="heady-avatar" src={a.image} alt="" width="96" height="96" loading="lazy" />}
-              <div className="heady-artist-text">
-                {a.isArtist && <p className="eyebrow">Artist</p>}
-                <h2 id={`${a.key}-name`}>{a.name}</h2>
-                {/* The artist subcategory's description in Lightspeed (your own admin, so trusted content) */}
-                {a.description && <div className="heady-bio" dangerouslySetInnerHTML={{ __html: a.description }} />}
-              </div>
-            </header>
-            {a.pieces.length > 0 ? (
-              <div className="grid">
-                {a.pieces.map((p) => <ProductCard key={p.id} product={p} />)}
-              </div>
-            ) : (
-              <p className="heady-empty">
-                {a.waiting > 0
-                  ? `Photos coming soon. ${a.waiting === 1 ? "1 piece" : `${a.waiting} pieces`} by ${a.name} in store now.`
-                  : `New work from ${a.name} coming soon. Ask in store about what is in.`}
-              </p>
-            )}
-            {a.pieces.length > 0 && a.waiting > 0 && (
-              <p className="heady-note">
-                {a.waiting === 1 ? "1 more piece" : `${a.waiting} more pieces`} in store, photos coming soon.
-              </p>
-            )}
-          </article>
-        ))}
+        {!error && tiles.length > 0 && (
+          <>
+            <h2 className="sr-only">Artists</h2>
+            <ul className="heady-tiles">
+              {tiles.map((a) => (
+                <li key={a.key}>
+                  <Link href={`/heady-glass/${a.slug}`} className={a.cover ? "heady-tile has-cover" : "heady-tile"}>
+                    {a.cover && <img src={a.cover} alt="" loading="lazy" />}
+                    <span className="heady-tile-text">
+                      <span className="heady-tile-name">{a.name}</span>
+                      <span className="heady-tile-count">
+                        {a.pieces.length > 0
+                          ? `${a.pieces.length} ${a.pieces.length === 1 ? "piece" : "pieces"}`
+                          : "Photos coming soon"}
+                      </span>
+                    </span>
+                    <span className="heady-tile-arrow" aria-hidden="true">→</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
 
         {!error && pieceCount > 0 && waiting > 0 && (
           <p className="heady-note heady-note-end">
