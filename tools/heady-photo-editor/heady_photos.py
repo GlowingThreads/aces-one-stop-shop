@@ -9,7 +9,7 @@ Bulk-edits product photos of glass pieces for the Heady Glass page:
   3. Crops a square around the piece, with some breathing room.
   4. Blurs and darkens the background, fading softly into the piece so
      see-through glass edges never look cut out.
-  5. Makes the piece pop: more contrast, a little extra crispness and colour on the glass,
+  5. Reduces noise, then makes the piece pop: more contrast, a little extra crispness and colour on the glass,
      and the whole photo a touch darker.
   6. Saves a web-ready square JPG (default 1600 x 1600) for uploading to Lightspeed.
 
@@ -24,6 +24,7 @@ Useful options (python heady_photos.py --help lists them all):
     --margin 0.12     space around the piece, as a share of its size
     --blur 1.0        background blur strength (0 = no blur, 2 = twice as strong)
     --dim 0.5         how much to darken the background (0 = not at all, 1 = black)
+    --denoise 4       noise reduction (0 = off, 10 = heavy)
     --darken 0.12     darken the whole photo a little (the piece gets half as much)
     --contrast 0.5    contrast boost (0 = none, 1 = strong)
     --clarity 0.35    extra crispness on the glass (0 = none)
@@ -369,8 +370,13 @@ def process(photo: Path, finder: PieceFinder, args) -> tuple[np.ndarray, np.ndar
 
     mask = soften_mask(raw_mask)
     crop, crop_mask = square_crop(rgb, mask, box, args.margin)
-    interp = cv2.INTER_AREA if crop.shape[0] >= args.size else cv2.INTER_CUBIC
+    enlarged = args.size / crop.shape[0]
+    interp = cv2.INTER_AREA if enlarged <= 1 else cv2.INTER_LANCZOS4
     crop = cv2.resize(crop, (args.size, args.size), interpolation=interp)
+    if args.denoise > 0:
+        # Clean up sensor noise and compression specks before the contrast and crispness steps, which would
+        # otherwise make them stand out. Done at the finished size, so it is quick.
+        crop = cv2.fastNlMeansDenoisingColored(crop, None, args.denoise, args.denoise, 5, 15)
     crop_mask = cv2.resize(crop_mask, (args.size, args.size), interpolation=cv2.INTER_LINEAR)
     result = blur_background(crop, crop_mask, args.blur, args.dim)
     result = make_it_pop(result, crop_mask, args.darken, args.contrast, args.clarity, args.saturation)
@@ -381,6 +387,8 @@ def process(photo: Path, finder: PieceFinder, args) -> tuple[np.ndarray, np.ndar
         note = "check: AI selected most of the photo"
     elif covered < 0.01:
         note = "check: AI found only a small area"
+    elif enlarged > 1.25:
+        note = f"check: piece is small in the photo, enlarged {enlarged:.1f}x (may look soft)"
     return result, check_image(rgb, raw_mask, result, box), note
 
 
@@ -392,6 +400,8 @@ def main() -> int:
     parser.add_argument("--margin", type=float, default=0.12, help="Space around the piece, share of its size (default 0.12)")
     parser.add_argument("--blur", type=float, default=1.0, help="Background blur strength, 0 = none (default 1.0)")
     parser.add_argument("--dim", type=float, default=0.5, help="Darken the background, 0..1 (default 0.5)")
+    parser.add_argument("--denoise", type=float, default=4,
+                        help="Noise reduction strength, 0 = off, 3-6 normal, 10 = heavy (default 4)")
     parser.add_argument("--darken", type=float, default=0.12,
                         help="Darken the whole photo a little, 0..1; the piece gets half as much (default 0.12)")
     parser.add_argument("--contrast", type=float, default=0.5, help="Contrast boost, 0 = none, 1 = strong (default 0.5)")
