@@ -4,7 +4,8 @@ Heady Glass photo editor
 
 Bulk-edits product photos of glass pieces for the Heady Glass page:
 
-  1. Opens each photo (camera RAW files such as .CR2/.CR3/.NEF/.ARW/.DNG, or JPG/PNG/TIFF).
+  1. Opens each photo (camera RAW files such as .CR2/.CR3/.NEF/.ARW/.DNG, iPhone HEIC, or JPG/PNG/TIFF).
+     Live Photo video clips (.MOV) are skipped.
   2. Finds the glass piece with an AI subject-detection model (rembg).
   3. Crops a square around the piece, with some breathing room.
   4. Blurs and darkens the background, fading softly into the piece so
@@ -53,7 +54,8 @@ RAW_EXTENSIONS = {
     ".cr2", ".cr3", ".crw", ".nef", ".nrw", ".arw", ".srf", ".sr2", ".dng", ".raf",
     ".orf", ".rw2", ".pef", ".srw", ".x3f", ".3fr", ".iiq", ".rwl", ".erf", ".kdc", ".mrw",
 }
-PLAIN_EXTENSIONS = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp", ".bmp"}
+PLAIN_EXTENSIONS = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp", ".bmp", ".heic", ".heif"}
+# Live Photos come with a short .MOV clip next to the still photo. Only the still is used; the clips are ignored.
 
 # The AI model sees a copy of the photo this many pixels on its long side (it scales down internally anyway).
 DETECT_SIZE = 1280
@@ -79,6 +81,10 @@ def load_photo(path: Path) -> np.ndarray:
             )
         return np.ascontiguousarray(rgb)
 
+    if path.suffix.lower() in {".heic", ".heif"}:
+        from pillow_heif import register_heif_opener  # iPhone photos
+
+        register_heif_opener()
     with Image.open(path) as im:
         im = ImageOps.exif_transpose(im)  # respect the camera's rotation flag
         return np.asarray(im.convert("RGB")).copy()
