@@ -26,9 +26,10 @@ Useful options (python heady_photos.py --help lists them all):
     --blur 1.0        background blur strength (0 = no blur, 2 = twice as strong)
     --dim 0.5         how much to darken the background (0 = not at all, 1 = black)
     --denoise 4       noise reduction (0 = off, 10 = heavy)
-    --darken 0.12     darken the whole photo a little (the piece gets half as much)
+    --darken 0.12     darken the background a little more (the piece is not darkened)
     --contrast 0.5    contrast boost (0 = none, 1 = strong)
-    --clarity 0.35    extra crispness on the glass (0 = none)
+    --clarity 0.3     extra crispness on the glass (0 = none)
+    --brightness 1.15 brightness of the piece (1 = unchanged)
     --saturation 1.1  colour strength on the glass (1 = unchanged)
     --size 1600       width and height of the finished photo, in pixels
     --model birefnet-general   slower, often better on thin or clear glass
@@ -143,10 +144,10 @@ def soften_mask(mask: np.ndarray) -> np.ndarray:
     close_k = max(3, int(unit * 0.02) | 1)
     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (close_k, close_k)))
 
-    grow_k = max(3, int(unit * 0.008) | 1)
+    grow_k = max(3, int(unit * 0.004) | 1)
     m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (grow_k, grow_k)))
 
-    feather = max(1.0, unit * 0.012)
+    feather = max(1.0, unit * 0.005)
     m = cv2.GaussianBlur(m, (0, 0), feather)
     return np.clip(m, 0.0, 1.0)
 
@@ -236,7 +237,16 @@ def square_crop(rgb: np.ndarray, mask: np.ndarray, box, margin: float):
     return rgb[top:top + side, left:left + side], mask[top:top + side, left:left + side]
 
 
-def blur_background(rgb: np.ndarray, mask: np.ndarray, blur: float, dim: float) -> np.ndarray:
+def solid_part(raw_mask: np.ndarray) -> np.ndarray:
+    """
+    Where the AI is confident the piece is (1), fading to 0 over its uncertain edge. Used to decide what gets
+    darkened and what gets the "pop" treatment, so the soft blending edge around the piece is darkened like the
+    backdrop and never shows as a grey fog.
+    """
+    return np.clip(raw_mask * 2.0, 0.0, 1.0)
+
+
+def blur_background(rgb: np.ndarray, mask: np.ndarray, raw_mask: np.ndarray, blur: float, dim: float) -> np.ndarray:
     """Keeps the piece sharp and blurs/darkens everything else, blending through the soft mask."""
     side = rgb.shape[0]
     img = rgb.astype(np.float32)
@@ -254,34 +264,35 @@ def blur_background(rgb: np.ndarray, mask: np.ndarray, blur: float, dim: float) 
     m = mask[..., None]
     out = img * m + background * (1.0 - m)
     if dim > 0:
-        # Darken the backdrop, more towards the corners (a soft vignette), so the eye goes to the piece. The
-        # darkening also reaches into the soft edge around the piece (weighted by the mask squared), so the bit
-        # of sharp backdrop kept along the glass's edge does not show as a light rim.
+        # Darken the backdrop, more towards the corners (a soft vignette), so the eye goes to the piece. Only the
+        # part the AI is sure is glass is spared, so the bit of fabric kept along the glass's soft edge is darkened
+        # too and does not show as a grey fog around the piece.
         yy, xx = np.mgrid[0:side, 0:side].astype(np.float32)
         dist = np.sqrt((xx - side / 2) ** 2 + (yy - side / 2) ** 2) / (side / np.sqrt(2))
         shade = np.clip(1.0 - dim * (0.6 + 0.4 * dist), 0.0, 1.0)[..., None]
-        solid = m * m
+        solid = solid_part(raw_mask)[..., None]
         out = out * (shade + (1.0 - shade) * solid)
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
-def make_it_pop(rgb: np.ndarray, mask: np.ndarray, darken: float, contrast: float, clarity: float,
-                saturation: float) -> np.ndarray:
+def make_it_pop(rgb: np.ndarray, raw_mask: np.ndarray, darken: float, contrast: float, clarity: float,
+                saturation: float, brightness: float) -> np.ndarray:
     """
     The finishing look: makes the glass stand out from the dark backdrop.
 
-      clarity     extra crispness on the piece only (local contrast), so textures, frit and seams read clearly
+      clarity     crispness on the piece only, over a small radius, so textures, frit and seams read clearly
+                  without a glow around the edges
       saturation  a gentle colour boost on the piece only, so the glass colours are richer
-      contrast    an S-curve over the whole photo: darks a little darker, highlights a little brighter, without
-                  blowing out the shine on the glass
-      darken      lowers the overall brightness a touch (the piece is darkened less than the backdrop)
+      brightness  lifts the piece (1 = unchanged), without blowing out highlights
+      contrast    an S-curve: full strength on the backdrop, gentler on the glass so its mid-tones stay bright
+      darken      lowers the brightness of the backdrop only
     """
     side = rgb.shape[0]
     img = rgb.astype(np.float32) / 255.0
-    m = mask[..., None]
+    m = solid_part(raw_mask)[..., None]
 
     if clarity > 0:
-        soft = cv2.GaussianBlur(img, (0, 0), max(1.0, side * 0.012))
+        soft = cv2.GaussianBlur(img, (0, 0), max(1.0, side * 0.004))
         img = img + (img - soft) * clarity * m
 
     if saturation != 1.0:
@@ -289,13 +300,19 @@ def make_it_pop(rgb: np.ndarray, mask: np.ndarray, darken: float, contrast: floa
         boosted = grey + (img - grey) * saturation
         img = img * (1.0 - m) + boosted * m
 
+    if brightness != 1.0:
+        # Lift the shadows and mid-tones more than the highlights, so the shine on the glass does not clip.
+        lifted = 1.0 - (1.0 - np.clip(img, 0.0, 1.0)) ** brightness
+        img = img * (1.0 - m) + lifted * m
+
     img = np.clip(img, 0.0, 1.0)
     if contrast > 0:
         s_curve = img * img * (3.0 - 2.0 * img)  # smooth S-shape that stays inside 0..1
-        img = img + (s_curve - img) * contrast
+        strength = contrast * (1.0 - 0.6 * m)  # the glass gets 40% of the contrast, the backdrop all of it
+        img = img + (s_curve - img) * strength
 
     if darken > 0:
-        img = img * (1.0 - darken * (1.0 - 0.5 * m))  # the piece gets half the darkening of the backdrop
+        img = img * (1.0 - darken * (1.0 - m))  # the backdrop only
 
     return (np.clip(img, 0.0, 1.0) * 255.0 + 0.5).astype(np.uint8)
 
@@ -376,6 +393,7 @@ def process(photo: Path, finder: PieceFinder, args) -> tuple[np.ndarray, np.ndar
 
     mask = soften_mask(raw_mask)
     crop, crop_mask = square_crop(rgb, mask, box, args.margin)
+    _, crop_raw = square_crop(rgb, raw_mask, box, args.margin)
     enlarged = args.size / crop.shape[0]
     interp = cv2.INTER_AREA if enlarged <= 1 else cv2.INTER_LANCZOS4
     crop = cv2.resize(crop, (args.size, args.size), interpolation=interp)
@@ -384,8 +402,10 @@ def process(photo: Path, finder: PieceFinder, args) -> tuple[np.ndarray, np.ndar
         # otherwise make them stand out. Done at the finished size, so it is quick.
         crop = cv2.fastNlMeansDenoisingColored(crop, None, args.denoise, args.denoise, 5, 15)
     crop_mask = cv2.resize(crop_mask, (args.size, args.size), interpolation=cv2.INTER_LINEAR)
-    result = blur_background(crop, crop_mask, args.blur, args.dim)
-    result = make_it_pop(result, crop_mask, args.darken, args.contrast, args.clarity, args.saturation)
+    crop_raw = cv2.resize(crop_raw, (args.size, args.size), interpolation=cv2.INTER_LINEAR)
+    result = blur_background(crop, crop_mask, crop_raw, args.blur, args.dim)
+    result = make_it_pop(result, crop_raw, args.darken, args.contrast, args.clarity, args.saturation,
+                         args.brightness)
 
     note = "ok"
     covered = float((raw_mask > 0.5).mean())
@@ -409,10 +429,12 @@ def main() -> int:
     parser.add_argument("--denoise", type=float, default=4,
                         help="Noise reduction strength, 0 = off, 3-6 normal, 10 = heavy (default 4)")
     parser.add_argument("--darken", type=float, default=0.12,
-                        help="Darken the whole photo a little, 0..1; the piece gets half as much (default 0.12)")
+                        help="Darken the background a little more, 0..1; the piece is not darkened (default 0.12)")
     parser.add_argument("--contrast", type=float, default=0.5, help="Contrast boost, 0 = none, 1 = strong (default 0.5)")
-    parser.add_argument("--clarity", type=float, default=0.35,
-                        help="Extra crispness on the glass, 0 = none (default 0.35)")
+    parser.add_argument("--clarity", type=float, default=0.3,
+                        help="Extra crispness on the glass, 0 = none (default 0.3)")
+    parser.add_argument("--brightness", type=float, default=1.15,
+                        help="Brightness of the piece, 1 = unchanged, 1.3 = much brighter (default 1.15)")
     parser.add_argument("--saturation", type=float, default=1.1,
                         help="Colour strength on the glass, 1 = unchanged (default 1.1)")
     parser.add_argument("--format", choices=["jpg", "webp"], default="jpg", help="File type to save (default jpg)")
