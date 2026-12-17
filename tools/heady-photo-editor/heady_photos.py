@@ -71,21 +71,55 @@ def load_photo(path: Path) -> np.ndarray:
     if path.suffix.lower() in RAW_EXTENSIONS:
         import rawpy  # only needed for RAW files
 
+        try:
+            with rawpy.imread(str(path)) as raw:
+                # Camera white balance, normal brightness, sRGB, 8-bit: close to the camera's own JPG.
+                rgb = raw.postprocess(
+                    use_camera_wb=True,
+                    no_auto_bright=False,
+                    auto_bright_thr=0.001,
+                    output_bps=8,
+                    output_color=rawpy.ColorSpace.sRGB,
+                )
+            return np.ascontiguousarray(rgb)
+        except (rawpy.LibRawError, OSError) as raw_error:
+            # Not a RAW file the reader can open (for example an iCloud preview saved with a .DNG name, or a
+            # newer compressed ProRAW). Use the picture stored inside it instead, if there is one.
+            rgb = picture_inside(path)
+            if rgb is None:
+                raise RuntimeError(f"not a readable RAW file and no picture inside it ({raw_error})") from raw_error
+            return rgb
+
+    return open_plain(path)
+
+
+def picture_inside(path: Path) -> np.ndarray | None:
+    """The largest picture stored in a RAW file that cannot be developed, or None."""
+    import rawpy
+
+    try:
         with rawpy.imread(str(path)) as raw:
-            # Camera white balance, normal brightness, sRGB, 8-bit: close to what the camera's own JPG looks like.
-            rgb = raw.postprocess(
-                use_camera_wb=True,
-                no_auto_bright=False,
-                auto_bright_thr=0.001,
-                output_bps=8,
-                output_color=rawpy.ColorSpace.sRGB,
-            )
-        return np.ascontiguousarray(rgb)
+            thumb = raw.extract_thumb()
+        if thumb.format == rawpy.ThumbFormat.JPEG:
+            import io
 
-    if path.suffix.lower() in {".heic", ".heif"}:
-        from pillow_heif import register_heif_opener  # iPhone photos
+            with Image.open(io.BytesIO(thumb.data)) as im:
+                return np.asarray(ImageOps.exif_transpose(im).convert("RGB")).copy()
+        if thumb.format == rawpy.ThumbFormat.BITMAP:
+            return np.ascontiguousarray(thumb.data)
+    except Exception:
+        pass
+    try:
+        return open_plain(path)  # some ".DNG" files are really a JPEG or HEIC
+    except Exception:
+        return None
 
-        register_heif_opener()
+
+def open_plain(path: Path) -> np.ndarray:
+    """Opens a JPG, PNG, TIFF or HEIC photo as an RGB array, the right way up."""
+    from pillow_heif import register_heif_opener  # iPhone photos (HEIC), also when saved under another name
+
+    register_heif_opener()
     with Image.open(path) as im:
         im = ImageOps.exif_transpose(im)  # respect the camera's rotation flag
         return np.asarray(im.convert("RGB")).copy()
