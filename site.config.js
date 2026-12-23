@@ -67,9 +67,11 @@ const site = {
   // under the artist named first. Mass-produced brands (Cheech, Medusa, Trippy, Hoss, Red Eye, Milky Way, Phoenix,
   // Arsenal, Puffco and the like) are deliberately not here, so they stay in the main shop.
   headyArtists: [
+    { name: "Beta Glass", match: ["beta"] },
     { name: "Browski Glass", match: ["browski"] },
     { name: "Campfire Glass", match: ["campfire glass"] },
     { name: "Clarks Glass", match: ["clarks", "clark's"] },
+    { name: "CRG Glass", match: ["crg"] },
     { name: "Dawnk", match: ["dawnk"] },
     { name: "Doom Glass", match: ["doom glass", "doom"] },
     { name: "Eckardt Glass", match: ["eckardt"] },
