@@ -157,14 +157,15 @@ const site = {
   // sold-out product pages, arrive in Netlify: Project > Forms. Set to false to remove the sign-up.
   emailSignup: true,
   // The Christmas sale banner at the top of the home page. Set show to false when the sale ends.
-  // This only changes the banner: the sale prices themselves are set in Lightspeed.
+  // The sale is in store, so the banner says so and its button leads to Find Us rather than the online shop.
   saleBanner: {
     show: true,
-    label: "Christmas Sale",
+    label: "In-Store Christmas Sale",
     headline: "10 to 50% off",
     text: "Storewide for Boxing Week",
-    button: "Shop the sale",
-    href: "/shop",
+    where: "In store at 8927E 82 Avenue, Edmonton",
+    button: "Find the store",
+    href: "/find-us",
   },
   // Home page: the line under the store name, and the three "what we carry" blocks. Edit freely.
   tagline: "Glassware, smoking accessories and nicotine vapes under one roof. Browse the range online or stop by the store.",

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import site from "../site.config";
+import Icon from "./Icon";
 
 // The seasonal sale banner at the top of the home page: red gift wrap with a gold ribbon and bow, a string of
 // Christmas lights and falling snow. The words and the on/off switch are in site.config.js (saleBanner);
@@ -70,6 +71,7 @@ export default function SaleBanner() {
           <p className="sale-label">{sale.label}</p>
           <p className="sale-headline">{sale.headline}</p>
           <p className="sale-text">{sale.text}</p>
+          {sale.where && <p className="sale-where"><Icon name="pin" />{sale.where}</p>}
           <Link className="btn sale-btn" href={sale.href}>{sale.button}</Link>
         </div>
         <div className="sale-gift" aria-hidden="true"><Bow /></div>
