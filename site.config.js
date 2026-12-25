@@ -156,6 +156,16 @@ const site = {
   // The "New arrivals by email" sign-up in the footer. Sign-ups, and "tell me when it is back" requests from
   // sold-out product pages, arrive in Netlify: Project > Forms. Set to false to remove the sign-up.
   emailSignup: true,
+  // The Christmas sale banner at the top of the home page. Set show to false when the sale ends.
+  // This only changes the banner: the sale prices themselves are set in Lightspeed.
+  saleBanner: {
+    show: true,
+    label: "Christmas Sale",
+    headline: "10 to 50% off",
+    text: "Storewide for Boxing Week",
+    button: "Shop the sale",
+    href: "/shop",
+  },
   // Home page: the line under the store name, and the three "what we carry" blocks. Edit freely.
   tagline: "Glassware, smoking accessories and nicotine vapes under one roof. Browse the range online or stop by the store.",
   highlights: [
