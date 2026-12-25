@@ -1,6 +1,7 @@
 import Link from "next/link";
 import site from "../site.config";
 import { getCategories, getProducts, getHomeFragrances, childrenOf } from "../lib/ecwid";
+import SaleBanner from "../components/SaleBanner";
 import HeroArt from "../components/HeroArt";
 import Smoke from "../components/Smoke";
 import Title from "../components/Title";
@@ -28,6 +29,9 @@ export default async function Home() {
     <>
       {/* The store's details for Google Search and Maps (lib/structured.js) */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(storeLd()) }} />
+
+      {/* Seasonal sale banner; switched on and off in site.config.js saleBanner */}
+      <SaleBanner />
 
       {/* Hero */}
       <section className="hero">
